@@ -1,0 +1,1207 @@
+/* =========================================================================
+   LUMI COLORS — MOTION SYSTEM (Studio Optics / Editorial Crisp)
+   - GPU-composited only (transform, opacity, clip-path)
+   - Zero lingering filters/opacity on color swatches (color-accurate)
+   - Respects prefers-reduced-motion & Light/Dark mode
+   ========================================================================= */
+
+:root {
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-in-quick: cubic-bezier(0.4, 0, 1, 1);
+
+    --dur-instant: 120ms;
+    --dur-fast: 180ms;
+    --dur-med: 280ms;
+    --dur-slow: 460ms;
+    --dur-ambient: 9s;
+
+    --reveal-y: 16px;
+    --stagger-step: 32ms;
+}
+
+/* =========================================================================
+   1. CROSS-DOCUMENT VIEW TRANSITIONS (39 trang HTML)
+   ========================================================================= */
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-old(root) {
+    animation: lumiVtOut 150ms var(--ease-in-quick) both;
+}
+
+::view-transition-new(root) {
+    animation: lumiVtIn 240ms var(--ease-out-expo) both;
+}
+
+.top-bar {
+    view-transition-name: lumi-topbar;
+}
+
+::view-transition-old(lumi-topbar),
+::view-transition-new(lumi-topbar) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+/* Chuyển Dark ↔ Light Mode bằng GPU circular clip-path (60/120fps, không repaint 200+ thẻ) */
+html.theme-vt .top-bar {
+    view-transition-name: none;
+}
+
+html.theme-vt::view-transition-old(root),
+html.theme-vt::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+html.theme-vt::view-transition-old(root) {
+    z-index: 1;
+}
+
+html.theme-vt::view-transition-new(root) {
+    z-index: 2;
+}
+
+@keyframes lumiVtOut {
+    from { opacity: 1; transform: translateY(0); }
+    to { opacity: 0; transform: translateY(-4px); }
+}
+
+@keyframes lumiVtIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* =========================================================================
+   2. CORE KEYFRAMES (luôn kết thúc sạch ở opacity:1; transform:none; filter:none)
+   ========================================================================= */
+@keyframes lumiFadeUp {
+    from {
+        opacity: 0;
+        transform: translate3d(0, var(--reveal-y, 16px), 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes lumiFadeScale {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0) scale(0.965);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@keyframes lumiChipWave {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes lumiWipeX {
+    from {
+        clip-path: inset(0 100% 0 0);
+    }
+    to {
+        clip-path: inset(0 0 0 0);
+    }
+}
+
+@keyframes lumiStripRise {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0) scaleY(0.88);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scaleY(1);
+    }
+}
+
+@keyframes lumiFanCardIn {
+    from {
+        opacity: 0;
+        transform: rotate(0deg) translate3d(0, 14px, 0) scale(0.94);
+    }
+    to {
+        opacity: 1;
+        transform: rotate(var(--fan-rot, 0deg)) translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@keyframes lumiRalLeafIn {
+    from {
+        opacity: 0;
+        transform: rotate(0deg) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: rotate(calc(var(--angle, 0deg) + var(--tilt, 0deg))) scale(1);
+    }
+}
+
+@keyframes lumiReceiptIn {
+    from {
+        opacity: 0;
+        transform: rotate(5.5deg) translate3d(0, 22px, 0) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: rotate(2.6deg) translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@keyframes lumiPop {
+    0% { transform: scale(0.92); }
+    55% { transform: scale(1.06); }
+    100% { transform: scale(1); }
+}
+
+@keyframes lumiBadgePulse {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.3); }
+    100% { transform: scale(1); }
+}
+
+@keyframes lumiDotPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.55; transform: scale(0.82); }
+}
+
+@keyframes lumiGlowDrift {
+    0%, 100% { transform: translate3d(0, -54%, 0) scale(1); }
+    50% { transform: translate3d(-14px, -50%, 0) scale(1.05); }
+}
+
+@keyframes lumiPopoverIn {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translate3d(0, -8px, 0) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@keyframes lumiPopoverOut {
+    from {
+        opacity: 1;
+        transform: translateX(-50%) translate3d(0, 0, 0) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translateX(-50%) translate3d(0, -6px, 0) scale(0.98);
+    }
+}
+
+@keyframes lumiModalBackdropIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes lumiModalBackdropOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+@keyframes lumiModalCardIn {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@keyframes lumiModalCardOut {
+    from {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0) scale(0.97);
+    }
+}
+
+@keyframes lumiCompareColIn {
+    from {
+        opacity: 0;
+        transform: translate3d(0, -18px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes lumiToastIn {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@keyframes lumiToastOut {
+    from {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translate3d(0, 8px, 0) scale(0.97);
+    }
+}
+
+@keyframes lumiPinIn {
+    from {
+        opacity: 0;
+        transform: scale(0.84) translate3d(0, 4px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translate3d(0, 0, 0);
+    }
+}
+
+@keyframes lumiPinOut {
+    from {
+        opacity: 1;
+        transform: scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: scale(0.82);
+    }
+}
+
+@keyframes lumiDiceSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes lumiColRise {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0) scaleY(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scaleY(1);
+    }
+}
+
+/* =========================================================================
+   3. SCROLL REVEAL & ABOVE-THE-FOLD CLASSES (an toàn khi không có JS)
+   ========================================================================= */
+html.motion-ready .lm-reveal {
+    opacity: 0;
+    transform: translate3d(0, var(--reveal-y, 16px), 0);
+    transition:
+        opacity var(--dur-slow) var(--ease-out-expo),
+        transform var(--dur-slow) var(--ease-out-expo);
+    transition-delay: calc(var(--i, 0) * var(--stagger-step, 32ms));
+    will-change: opacity, transform;
+}
+
+html.motion-ready .lm-reveal.lm-reveal-scale {
+    transform: translate3d(0, 10px, 0) scale(0.965);
+}
+
+html.motion-ready .lm-reveal.lm-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    will-change: auto;
+}
+
+/* Class kích hoạt tức thì cho nội dung above-the-fold & re-trigger */
+html.motion-ready .lm-enter-up {
+    animation: lumiFadeUp var(--dur-slow) var(--ease-out-expo) backwards;
+    animation-delay: calc(var(--i, 0) * var(--stagger-step, 32ms));
+}
+
+html.motion-ready .lm-enter-scale {
+    animation: lumiFadeScale var(--dur-slow) var(--ease-out-expo) backwards;
+    animation-delay: calc(var(--i, 0) * var(--stagger-step, 32ms));
+}
+
+html.motion-ready .lm-chip-wave {
+    animation: lumiChipWave 300ms var(--ease-out-expo) backwards;
+    animation-delay: calc(var(--i, 0) * 18ms);
+}
+
+html.motion-ready .lm-col-rise {
+    animation: lumiColRise 360ms var(--ease-out-expo) backwards;
+    animation-delay: calc(var(--i, 0) * 38ms);
+}
+
+html.motion-ready .lm-pulse {
+    animation: lumiBadgePulse 280ms var(--ease-out-quint);
+}
+
+html.motion-ready .lm-pop {
+    animation: lumiPop 240ms var(--ease-out-quint);
+}
+
+html.motion-ready .lm-spin-once {
+    animation: lumiDiceSpin 420ms var(--ease-out-expo);
+}
+
+/* =========================================================================
+   4. SHELL DÙNG CHUNG (Header, Mega-menu, Modals, Pinned Tray, Toast, Buttons)
+   ========================================================================= */
+.top-bar {
+    transition: background-color var(--dur-med) var(--ease-out-quint),
+                box-shadow var(--dur-med) var(--ease-out-quint);
+}
+
+.top-bar.is-scrolled {
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.nav-link.active::after,
+.nav-tools-trigger.is-open::after {
+    animation: lumiPop 240ms var(--ease-out-quint) backwards;
+}
+
+/* Mega-menu & Popover */
+.tools-mega-menu,
+.tools-popover {
+    animation: lumiPopoverIn 220ms var(--ease-out-expo) backwards;
+    transform-origin: top center;
+}
+
+.tools-mega-menu.is-closing,
+.tools-popover.is-closing {
+    animation: lumiPopoverOut 140ms var(--ease-in-quick) forwards;
+    pointer-events: none;
+}
+
+.tools-mega-menu:not(.hidden):not(.is-closing) .mega-item {
+    animation: lumiFadeUp 220ms var(--ease-out-expo) backwards;
+}
+
+.tools-mega-menu .tools-mega-col:first-child .mega-item:nth-child(2) { animation-delay: 15ms; }
+.tools-mega-menu .tools-mega-col:first-child .mega-item:nth-child(3) { animation-delay: 30ms; }
+.tools-mega-menu .tools-mega-col:first-child .mega-item:nth-child(4) { animation-delay: 45ms; }
+.tools-mega-menu .tools-mega-col:first-child .mega-item:nth-child(5) { animation-delay: 60ms; }
+.tools-mega-menu .tools-mega-col:first-child .mega-item:nth-child(6) { animation-delay: 75ms; }
+.tools-mega-menu .tools-mega-col:first-child .mega-item:nth-child(7) { animation-delay: 90ms; }
+.tools-mega-menu .tools-mega-col:first-child .mega-item:nth-child(8) { animation-delay: 105ms; }
+.tools-mega-menu .tools-mega-col:first-child .mega-item:nth-child(9) { animation-delay: 120ms; }
+
+.tools-mega-menu .tools-mega-col:last-child .mega-item:nth-child(2) { animation-delay: 25ms; }
+.tools-mega-menu .tools-mega-col:last-child .mega-item:nth-child(3) { animation-delay: 40ms; }
+.tools-mega-menu .tools-mega-col:last-child .mega-item:nth-child(4) { animation-delay: 55ms; }
+.tools-mega-menu .tools-mega-col:last-child .mega-item:nth-child(5) { animation-delay: 70ms; }
+.tools-mega-menu .tools-mega-col:last-child .mega-item:nth-child(6) { animation-delay: 85ms; }
+.tools-mega-menu .tools-mega-col:last-child .mega-item:nth-child(7) { animation-delay: 100ms; }
+.tools-mega-menu .tools-mega-col:last-child .mega-item:nth-child(8) { animation-delay: 115ms; }
+.tools-mega-menu .tools-mega-col:last-child .mega-item:nth-child(9) { animation-delay: 130ms; }
+.tools-mega-menu .tools-mega-col:last-child .mega-item:nth-child(10) { animation-delay: 145ms; }
+
+/* Modals (Inspector / Guide / Palette / Tailwind) */
+.modal-overlay.open {
+    animation: lumiModalBackdropIn 200ms var(--ease-out-expo) both;
+}
+
+.modal-overlay.open .modal-card {
+    animation: lumiModalCardIn 280ms var(--ease-out-expo) backwards;
+}
+
+.modal-overlay.is-closing {
+    display: flex !important;
+    animation: lumiModalBackdropOut 150ms var(--ease-in-quick) forwards;
+    pointer-events: none;
+}
+
+.modal-overlay.is-closing .modal-card {
+    animation: lumiModalCardOut 150ms var(--ease-in-quick) forwards;
+}
+
+.modal-overlay.open .nearest-ref-banner,
+.modal-overlay.open .contrast-card,
+.modal-overlay.open .harmony-group,
+.modal-overlay.open .guide-step {
+    animation: lumiFadeUp 260ms var(--ease-out-expo) backwards;
+}
+
+.modal-overlay.open .guide-step:nth-child(2) { animation-delay: 45ms; }
+.modal-overlay.open .guide-step:nth-child(3) { animation-delay: 90ms; }
+.modal-overlay.open .contrast-card:nth-child(2),
+.modal-overlay.open .nearest-ref-banner:nth-child(2) { animation-delay: 35ms; }
+.modal-overlay.open .harmony-group:nth-child(2) { animation-delay: 30ms; }
+.modal-overlay.open .harmony-group:nth-child(3) { animation-delay: 60ms; }
+.modal-overlay.open .harmony-group:nth-child(4) { animation-delay: 90ms; }
+
+/* Compare fullscreen */
+.compare-fullscreen.open {
+    animation: lumiModalBackdropIn 200ms var(--ease-out-expo) both;
+}
+
+.compare-fullscreen.open .compare-col {
+    animation: lumiCompareColIn 320ms var(--ease-out-expo) backwards;
+    animation-delay: calc(var(--i, 0) * 28ms);
+}
+
+.compare-fullscreen.is-closing {
+    display: flex !important;
+    animation: lumiModalBackdropOut 150ms var(--ease-in-quick) forwards;
+    pointer-events: none;
+}
+
+/* Tool-suite modals (Palette Gen & Tailwind @theme) */
+.pg-modal:not(.hidden),
+.tws-modal:not(.hidden) {
+    animation: lumiModalBackdropIn 180ms var(--ease-out-expo) both;
+}
+
+.pg-modal:not(.hidden) .pg-modal-card,
+.tws-modal:not(.hidden) .tws-modal-box {
+    animation: lumiModalCardIn 260ms var(--ease-out-expo) backwards;
+}
+
+/* Pinned Tray */
+.pinned-tray {
+    transition: transform var(--dur-med) var(--ease-out-expo),
+                background-color var(--dur-med) var(--ease-out-quint);
+}
+
+.pin-chip {
+    animation: lumiPinIn 220ms var(--ease-out-expo) backwards;
+}
+
+.pin-chip.is-removing {
+    animation: lumiPinOut 150ms var(--ease-in-quick) forwards;
+    pointer-events: none;
+}
+
+/* Toast */
+.toast {
+    animation: lumiToastIn 240ms var(--ease-out-expo) backwards;
+}
+
+.toast.is-leaving {
+    animation: lumiToastOut 180ms var(--ease-in-quick) forwards;
+}
+
+/* Micro-press feedback toàn dự án */
+.btn,
+.hs2-btn-white,
+.hs2-btn-dark,
+.hs2-chip-btn,
+.hs2-filter-pill,
+.hs2-icon-btn,
+.pill-btn,
+.seg-btn,
+.copy-chip,
+.tool-tab-pill,
+.cd-btn-primary,
+.cd-btn-outline,
+.cv-copy-all-btn,
+.cv-mode-btn {
+    transition-property: background-color, border-color, color, transform, box-shadow, opacity;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out-quint);
+}
+
+.btn:active,
+.hs2-btn-white:active,
+.hs2-btn-dark:active,
+.hs2-chip-btn:active,
+.hs2-filter-pill:active,
+.hs2-icon-btn:active,
+.pill-btn:active,
+.seg-btn:active,
+.copy-chip:active,
+.tool-tab-pill:active,
+.cd-btn-primary:active,
+.cd-btn-outline:active,
+.cv-copy-all-btn:active {
+    transform: scale(0.97);
+}
+
+/* =========================================================================
+   5. TRANG CHỦ STUDIO (Hero choreography, 3D fan, Jump strip)
+   ========================================================================= */
+html.motion-ready .hs2-hero .hs2-eyebrow {
+    animation: lumiFadeUp 420ms var(--ease-out-expo) 0ms backwards;
+}
+
+html.motion-ready .hs2-hero .hs2-title {
+    animation: lumiFadeUp 500ms var(--ease-out-expo) 65ms backwards;
+}
+
+html.motion-ready .hs2-hero .hs2-subtitle {
+    animation: lumiFadeUp 480ms var(--ease-out-expo) 130ms backwards;
+}
+
+html.motion-ready .hs2-hero .hs2-hero-btns {
+    animation: lumiFadeUp 460ms var(--ease-out-expo) 195ms backwards;
+}
+
+html.motion-ready .hs2-hero .hs2-stats-bar {
+    animation: lumiFadeUp 440ms var(--ease-out-expo) 255ms backwards;
+}
+
+html.motion-ready .hs2-hero .hs2-dot {
+    animation: lumiDotPulse 2.8s ease-in-out infinite;
+}
+
+/* Quạt 3D: dùng backwards fill-mode để hover CSS gốc vẫn xòe tự nhiên */
+.hs2-deck-card[data-i="0"] { --fan-rot: -27deg; }
+.hs2-deck-card[data-i="1"] { --fan-rot: -9deg; }
+.hs2-deck-card[data-i="2"] { --fan-rot: 9deg; }
+.hs2-deck-card[data-i="3"] { --fan-rot: 27deg; }
+
+html.motion-ready .hs2-deck-card {
+    animation: lumiFanCardIn 540ms var(--ease-out-quint) backwards;
+}
+
+html.motion-ready .hs2-deck-card[data-i="0"] { animation-delay: 280ms; }
+html.motion-ready .hs2-deck-card[data-i="1"] { animation-delay: 210ms; }
+html.motion-ready .hs2-deck-card[data-i="2"] { animation-delay: 250ms; }
+html.motion-ready .hs2-deck-card[data-i="3"] { animation-delay: 320ms; }
+
+html.motion-ready .hs2-deck-rivet {
+    animation: lumiPop 320ms var(--ease-out-expo) 160ms backwards;
+}
+
+html.motion-ready .hs2-deck-caption {
+    animation: lumiFadeUp 420ms var(--ease-out-expo) 360ms backwards;
+}
+
+/* Glow nền trang chủ — trôi siêu nhẹ ở chế độ tối, TẮT ở Light Mode */
+body.backdrop-dark .hs2-hero-glow {
+    animation: lumiGlowDrift var(--dur-ambient) ease-in-out infinite;
+}
+
+body.backdrop-light .hs2-hero-glow,
+body.backdrop-light .hs2-hero::after {
+    animation: none !important;
+    opacity: 0 !important;
+}
+
+/* Dải 13 nhóm màu: sóng trái -> phải */
+html.motion-ready .hs2-jump-sq {
+    animation: lumiStripRise 360ms var(--ease-out-expo) backwards;
+}
+
+.hs2-jump-sq:nth-child(1)  { animation-delay: 200ms; }
+.hs2-jump-sq:nth-child(2)  { animation-delay: 222ms; }
+.hs2-jump-sq:nth-child(3)  { animation-delay: 244ms; }
+.hs2-jump-sq:nth-child(4)  { animation-delay: 266ms; }
+.hs2-jump-sq:nth-child(5)  { animation-delay: 288ms; }
+.hs2-jump-sq:nth-child(6)  { animation-delay: 310ms; }
+.hs2-jump-sq:nth-child(7)  { animation-delay: 332ms; }
+.hs2-jump-sq:nth-child(8)  { animation-delay: 354ms; }
+.hs2-jump-sq:nth-child(9)  { animation-delay: 376ms; }
+.hs2-jump-sq:nth-child(10) { animation-delay: 398ms; }
+.hs2-jump-sq:nth-child(11) { animation-delay: 420ms; }
+.hs2-jump-sq:nth-child(12) { animation-delay: 442ms; }
+.hs2-jump-sq:nth-child(13) { animation-delay: 464ms; }
+
+/* Thanh màu đầu card kho màu: wipe ngang khi vào viewport */
+html.motion-ready .hs2-cat-card.lm-visible .hs2-cat-bar {
+    animation: lumiWipeX 520ms var(--ease-out-quint) backwards;
+    animation-delay: calc(var(--i, 0) * 50ms + 80ms);
+}
+
+/* =========================================================================
+   6. COLOR DETAIL (color.html)
+   ========================================================================= */
+html.motion-ready .cd-hero .cd-hero-top {
+    animation: lumiFadeUp 360ms var(--ease-out-expo) 0ms backwards;
+}
+
+html.motion-ready .cd-hero .cd-hero-name {
+    animation: lumiFadeUp 420ms var(--ease-out-expo) 55ms backwards;
+}
+
+html.motion-ready .cd-hero .cd-hero-hex {
+    animation: lumiFadeUp 460ms var(--ease-out-expo) 110ms backwards;
+}
+
+html.motion-ready .cd-hero .cd-hero-desc {
+    animation: lumiFadeUp 440ms var(--ease-out-expo) 165ms backwards;
+}
+
+html.motion-ready .cd-hero .cd-hero-actions {
+    animation: lumiFadeUp 440ms var(--ease-out-expo) 220ms backwards;
+}
+
+/* =========================================================================
+   7. TOOL PAGES (RAL Fan, Converter Receipt, Picker, Extractor, Gradient...)
+   ========================================================================= */
+/* RAL Classic 24-blade fan — dùng backwards để không khóa hover .is-hovered */
+html.motion-ready .rc-fan .rc-leaf {
+    animation: lumiRalLeafIn 560ms var(--ease-out-quint) backwards;
+    animation-delay: calc(var(--leaf-i, 0) * 14ms + 80ms);
+}
+
+/* =========================================================================
+   7A. RAL CLASSIC DIRECTORY & DETAIL (ral.html, ral-color.html)
+   ========================================================================= */
+@keyframes lumiRalSceneIn {
+    from {
+        opacity: 0;
+        transform: scale(1.035);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes lumiRalSceneSwitch {
+    0% {
+        opacity: 0.65;
+        transform: scale(1.02);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* RAL Directory Hero & Toolbar */
+html.motion-ready .ral-hero-left .ral-hero-eyebrow {
+    animation: lumiFadeUp 340ms var(--ease-out-expo) 20ms backwards;
+}
+
+html.motion-ready .ral-hero-left .ral-hero-title {
+    animation: lumiFadeUp 420ms var(--ease-out-expo) 70ms backwards;
+}
+
+html.motion-ready .ral-hero-left .ral-hero-sub {
+    animation: lumiFadeUp 400ms var(--ease-out-expo) 120ms backwards;
+}
+
+html.motion-ready .ral-hero-left .ral-hero-actions {
+    animation: lumiFadeUp 420ms var(--ease-out-expo) 170ms backwards;
+}
+
+html.motion-ready .ral-group-strip {
+    animation: lumiFadeUp 380ms var(--ease-out-expo) 180ms backwards;
+}
+
+html.motion-ready #ralMatcherDrawer:not(.hidden) {
+    animation: lumiFadeUp 280ms var(--ease-out-expo) backwards;
+}
+
+/* RAL Swatch & List hover (color-accurate, GPU-composited) */
+.ral-swatch-card {
+    transition: transform 200ms var(--ease-out-expo), border-color 180ms ease, box-shadow 200ms var(--ease-out-expo);
+}
+
+.ral-swatch-card:hover {
+    transform: translate3d(0, -3px, 0);
+}
+
+.ral-swatch-card:active {
+    transform: translate3d(0, -1px, 0) scale(0.985);
+}
+
+.ral-swatch-card .ral-tile-plus {
+    transition: opacity 160ms ease, transform 180ms var(--ease-out-expo), background-color 160ms ease;
+}
+
+.ral-swatch-card:hover .ral-tile-plus {
+    transform: scale(1.08);
+}
+
+.ral-list-row {
+    transition: transform 180ms var(--ease-out-expo), border-color 160ms ease, background-color 160ms ease;
+}
+
+.ral-list-row:hover {
+    transform: translate3d(2px, 0, 0);
+}
+
+/* RAL Detail Page (ral-color.html) */
+html.motion-ready .ral-detail-topbar {
+    animation: lumiFadeUp 320ms var(--ease-out-expo) 0ms backwards;
+}
+
+html.motion-ready .ral-detail-hero {
+    animation: lumiFadeScale 440ms var(--ease-out-expo) 40ms backwards;
+}
+
+html.motion-ready .ral-detail-hero-left .ral-detail-code {
+    animation: lumiFadeUp 420ms var(--ease-out-expo) 90ms backwards;
+}
+
+html.motion-ready .ral-detail-hero-left .ral-detail-name {
+    animation: lumiFadeUp 400ms var(--ease-out-expo) 140ms backwards;
+}
+
+html.motion-ready .ral-detail-hero-left .ral-detail-de {
+    animation: lumiFadeUp 380ms var(--ease-out-expo) 185ms backwards;
+}
+
+html.motion-ready .ral-detail-hero-left .ral-detail-hero-btns {
+    animation: lumiFadeUp 420ms var(--ease-out-expo) 230ms backwards;
+}
+
+html.motion-ready .ral-detail-hero-right .ral-scene-canvas {
+    animation: lumiRalSceneIn 560ms var(--ease-out-expo) 80ms backwards;
+}
+
+html.motion-ready .ral-detail-hero-right .ral-scene-canvas.is-switching {
+    animation: lumiRalSceneSwitch 300ms var(--ease-out-expo);
+}
+
+html.motion-ready .ral-scene-pill {
+    animation: lumiFadeUp 340ms var(--ease-out-expo) 240ms backwards;
+    transition: transform 160ms var(--ease-out-expo), background-color 160ms ease, border-color 160ms ease;
+}
+
+.ral-scene-pill:hover {
+    transform: translate3d(0, -1px, 0);
+}
+
+.ral-circle-arrow {
+    transition: transform 160ms var(--ease-out-expo), border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+}
+
+.ral-circle-arrow:hover {
+    transform: scale(1.06);
+}
+
+.ral-circle-arrow:active {
+    transform: scale(0.92);
+}
+
+.ral-val-row {
+    transition: background-color 160ms ease;
+}
+
+.ral-val-row:hover {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.ral-cmyk-cell strong {
+    transition: transform 200ms var(--ease-out-expo);
+}
+
+.ral-cmyk-cell:hover strong {
+    transform: translate3d(0, -2px, 0);
+}
+
+.ral-match-row {
+    transition: transform 200ms var(--ease-out-expo), border-color 180ms ease, background-color 180ms ease;
+}
+
+.ral-match-row .ral-match-hex span {
+    display: inline-block;
+    transition: transform 200ms var(--ease-out-expo);
+}
+
+.ral-match-row:hover {
+    transform: translate3d(0, -2px, 0);
+    border-color: rgba(255, 255, 255, 0.22);
+}
+
+.ral-match-row:hover .ral-match-hex span {
+    transform: translate3d(4px, 0, 0);
+}
+
+.ral-contrast-item .ral-aa-box {
+    transition: transform 200ms var(--ease-out-expo);
+}
+
+.ral-contrast-item:hover .ral-aa-box {
+    transform: scale(1.06);
+}
+
+.ral-inline-link {
+    transition: transform 160ms var(--ease-out-expo), opacity 160ms ease;
+}
+
+.ral-inline-link:hover {
+    transform: translate3d(3px, 0, 0);
+}
+
+/* Color Converter tilted receipt */
+html.motion-ready .cv-hero-card .cv-hero-left {
+    animation: lumiFadeUp 420ms var(--ease-out-expo) 40ms backwards;
+}
+
+html.motion-ready .cv-receipt-wrap {
+    animation: lumiReceiptIn 540ms var(--ease-out-expo) 120ms backwards;
+}
+
+/* PT full-bleed hero */
+html.motion-ready .pt-hero-fullbleed .pt-hero-left {
+    animation: lumiFadeUp 440ms var(--ease-out-expo) 40ms backwards;
+}
+
+html.motion-ready .pt-hero-fullbleed .pt-hero-right {
+    animation: lumiFadeScale 500ms var(--ease-out-expo) 120ms backwards;
+}
+
+/* =========================================================================
+   7B. PT COLORS DIRECTORY & DETAIL (do-hoa-pt, noi-that-pt, pt-color)
+   ========================================================================= */
+@keyframes lumiPtPlateIn {
+    from {
+        opacity: 0;
+        transform: translate3d(18px, 6px, 0) rotate(-10deg) scale(0.92);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    }
+}
+
+@keyframes lumiPtPlateRemix {
+    0% {
+        transform: scale(0.96) rotate(-4deg);
+        opacity: 0.72;
+    }
+    60% {
+        transform: scale(1.015) rotate(1deg);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+    }
+}
+
+@keyframes lumiInkRise {
+    from {
+        transform: scaleY(0);
+    }
+    to {
+        transform: scaleY(1);
+    }
+}
+
+@keyframes lumiOverprintRoll {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0) scaleX(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scaleX(1);
+    }
+}
+
+/* PT Directory Hero stagger */
+html.motion-ready .pt-hero-left .pt-hero-eyebrow {
+    animation: lumiFadeUp 340ms var(--ease-out-expo) 0ms backwards;
+}
+
+html.motion-ready .pt-hero-left .pt-hero-title {
+    animation: lumiFadeUp 420ms var(--ease-out-expo) 55ms backwards;
+}
+
+html.motion-ready .pt-hero-left .pt-hero-sub {
+    animation: lumiFadeUp 400ms var(--ease-out-expo) 105ms backwards;
+}
+
+html.motion-ready .pt-hero-left .pt-hero-actions {
+    animation: lumiFadeUp 420ms var(--ease-out-expo) 155ms backwards;
+}
+
+html.motion-ready .pt-hero-right .pt-ink-bar {
+    animation: lumiFadeUp 420ms var(--ease-out-expo) 220ms backwards;
+}
+
+html.motion-ready .pt-toolbar {
+    animation: lumiFadeUp 400ms var(--ease-out-expo) 180ms backwards;
+}
+
+/* Shuffle inks settle effect */
+html.motion-ready #ptHeroArtMount.is-shuffling {
+    animation: lumiPtPlateRemix 380ms var(--ease-out-expo);
+}
+
+html.motion-ready .pt-ink-chip {
+    transition: transform 180ms var(--ease-out-expo), background-color 180ms ease, border-color 180ms ease;
+}
+
+html.motion-ready .pt-ink-chip:hover {
+    transform: translate3d(0, -2px, 0);
+}
+
+html.motion-ready .pt-ink-chip:active {
+    transform: scale(0.96);
+}
+
+/* Matcher drawer open */
+html.motion-ready #ptMatcherDrawer:not(.hidden) {
+    animation: lumiFadeUp 280ms var(--ease-out-expo) backwards;
+}
+
+/* PT Swatch cards: tactile hover without altering displayed color */
+.pt-swatch-cell {
+    transition: transform 200ms var(--ease-out-expo), box-shadow 200ms var(--ease-out-expo), border-color 180ms ease;
+}
+
+.pt-swatch-block {
+    overflow: hidden;
+    position: relative;
+}
+
+.pt-swatch-cell:hover {
+    transform: translate3d(0, -3px, 0);
+}
+
+.pt-swatch-cell:active {
+    transform: translate3d(0, -1px, 0) scale(0.985);
+}
+
+.pt-swatch-cell .pt-pin-corner {
+    transition: opacity 160ms ease, transform 180ms var(--ease-out-expo), background-color 160ms ease;
+}
+
+.pt-swatch-cell:hover .pt-pin-corner {
+    transform: scale(1.06);
+}
+
+/* PT Detail Page (pt-color.html) */
+html.motion-ready .ptd-topbar {
+    animation: lumiFadeUp 320ms var(--ease-out-expo) 0ms backwards;
+}
+
+html.motion-ready .ptd-hero-fullbleed {
+    animation: lumiModalBackdropIn 280ms var(--ease-out-quint) backwards;
+}
+
+html.motion-ready .ptd-hero-left .ptd-hero-eyebrow {
+    animation: lumiFadeUp 340ms var(--ease-out-expo) 30ms backwards;
+}
+
+html.motion-ready .ptd-hero-left .ptd-hero-brand {
+    animation: lumiFadeUp 380ms var(--ease-out-expo) 80ms backwards;
+}
+
+html.motion-ready .ptd-hero-left .ptd-hero-code {
+    animation: lumiFadeUp 460ms var(--ease-out-expo) 125ms backwards;
+}
+
+html.motion-ready .ptd-hero-left .ptd-hero-btns {
+    animation: lumiFadeUp 440ms var(--ease-out-expo) 185ms backwards;
+}
+
+html.motion-ready .ptd-hero-right .ptd-plate-svg {
+    animation: lumiPtPlateIn 640ms var(--ease-out-expo) 120ms backwards;
+    transform-origin: 62% 50%;
+}
+
+html.motion-ready #ptdPlateMount.is-remixing .ptd-plate-svg {
+    animation: lumiPtPlateRemix 420ms var(--ease-out-expo);
+}
+
+html.motion-ready .ptd-overprint-controls {
+    animation: lumiFadeUp 400ms var(--ease-out-expo) 210ms backwards;
+}
+
+html.motion-ready .ptd-overprint-bar {
+    animation: lumiOverprintRoll 460ms var(--ease-out-expo) 260ms backwards;
+    transform-origin: left center;
+}
+
+.ptd-op-seg {
+    transition: background-color 260ms var(--ease-out-quint), color 220ms ease, transform 180ms var(--ease-out-expo);
+}
+
+.ptd-op-seg:hover {
+    transform: translate3d(0, -1px, 0);
+}
+
+/* CMYK Ink Well rising bars */
+.ptd-ink-fill {
+    transform-origin: bottom center;
+    transition: height 480ms var(--ease-out-expo);
+}
+
+html.motion-ready .ptd-section.lm-visible .ptd-ink-fill,
+html.motion-ready .ptd-section.lm-enter-up .ptd-ink-fill {
+    animation: lumiInkRise 680ms var(--ease-out-expo) backwards;
+}
+
+html.motion-ready .ptd-ink-col:nth-child(1) .ptd-ink-fill { animation-delay: 80ms; }
+html.motion-ready .ptd-ink-col:nth-child(2) .ptd-ink-fill { animation-delay: 150ms; }
+html.motion-ready .ptd-ink-col:nth-child(3) .ptd-ink-fill { animation-delay: 220ms; }
+html.motion-ready .ptd-ink-col:nth-child(4) .ptd-ink-fill { animation-delay: 290ms; }
+
+/* Color value rows hover & subtle arrow glide */
+.ptd-val-row {
+    transition: background-color 160ms ease, padding-left 180ms var(--ease-out-expo);
+}
+
+.ptd-val-row:hover {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.ptd-ral-card {
+    transition: transform 200ms var(--ease-out-expo), border-color 180ms ease, background-color 180ms ease;
+}
+
+.ptd-ral-card .ptd-ral-arrow {
+    transition: transform 200ms var(--ease-out-expo);
+}
+
+.ptd-ral-card:hover {
+    transform: translate3d(0, -2px, 0);
+    border-color: rgba(255, 255, 255, 0.22);
+}
+
+.ptd-ral-card:hover .ptd-ral-arrow {
+    transform: translate3d(4px, 0, 0);
+}
+
+.ptd-wcag-row .ptd-aa-sq {
+    transition: transform 200ms var(--ease-out-expo);
+}
+
+.ptd-wcag-row:hover .ptd-aa-sq {
+    transform: scale(1.06);
+}
+
+/* Nearby PT Match cards */
+.ptd-nearby-card {
+    transition: transform 220ms var(--ease-out-expo), border-color 180ms ease, box-shadow 220ms var(--ease-out-expo);
+}
+
+.ptd-nearby-card:hover {
+    transform: translate3d(0, -4px, 0);
+    border-color: rgba(255, 255, 255, 0.24);
+}
+
+.ptd-nearby-card:active {
+    transform: translate3d(0, -1px, 0) scale(0.985);
+}
+
+.ptd-nearby-card .ptd-match-pct {
+    transition: transform 200ms var(--ease-out-expo);
+}
+
+.ptd-nearby-card:hover .ptd-match-pct {
+    transform: scale(1.05);
+}
+
+.ptd-sq-arrow {
+    transition: transform 160ms var(--ease-out-expo), border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+}
+
+.ptd-sq-arrow:active {
+    transform: scale(0.92);
+}
+
+/* Disable subtle grain on Light Mode */
+body.backdrop-light .ptd-hero-fullbleed {
+    background-image: none;
+}
+
+/* Picker / Extractor / Contrast / Gradient studio frames */
+html.motion-ready .pk-studio-grid,
+html.motion-ready .ex-studio-grid,
+html.motion-ready .gr-hero-grid,
+html.motion-ready .cc-hero-grid {
+    animation: lumiFadeUp 420ms var(--ease-out-expo) 40ms backwards;
+}
+
+/* Extractor drag-and-drop overlay */
+.ex-drop-overlay {
+    transition: opacity 200ms var(--ease-out-quint), transform 200ms var(--ease-out-quint);
+}
+
+/* Mobile refinements: giảm quãng trượt */
+@media (max-width: 680px) {
+    :root {
+        --reveal-y: 12px;
+    }
+
+    html.motion-ready .cv-receipt-wrap {
+        animation: lumiFadeScale 420ms var(--ease-out-expo) 80ms backwards;
+    }
+}
+
+/* Tailwind Color Detail (tailwind-color.html) entrance motion */
+html.motion-ready .twd-topbar {
+    animation: lumiFadeUp 300ms var(--ease-out-expo) 0ms backwards;
+}
+
+html.motion-ready .twd-hero-swatch {
+    animation: lumiFadeUp 420ms var(--ease-out-expo) 35ms backwards;
+}
+
+html.motion-ready .twd-preview-stage {
+    animation: lumiFadeUp 420ms var(--ease-out-expo) 85ms backwards;
+}
+
+html.motion-ready .twd-scale-step {
+    animation: lumiFadeUp 340ms var(--ease-out-expo) backwards;
+}
+
+html.motion-ready .twd-scale-step:nth-child(2) { animation-delay: 20ms; }
+html.motion-ready .twd-scale-step:nth-child(3) { animation-delay: 40ms; }
+html.motion-ready .twd-scale-step:nth-child(4) { animation-delay: 60ms; }
+html.motion-ready .twd-scale-step:nth-child(5) { animation-delay: 80ms; }
+html.motion-ready .twd-scale-step:nth-child(6) { animation-delay: 100ms; }
+html.motion-ready .twd-scale-step:nth-child(7) { animation-delay: 120ms; }
+html.motion-ready .twd-scale-step:nth-child(8) { animation-delay: 140ms; }
+html.motion-ready .twd-scale-step:nth-child(9) { animation-delay: 160ms; }
+html.motion-ready .twd-scale-step:nth-child(10) { animation-delay: 180ms; }
+html.motion-ready .twd-scale-step:nth-child(11) { animation-delay: 200ms; }
+
+html.motion-ready .twd-card {
+    animation: lumiFadeUp 400ms var(--ease-out-expo) 120ms backwards;
+}
+
+/* =========================================================================
+   8. PREFERS-REDUCED-MOTION (tắt toàn bộ chuyển động thừa, hiển thị ngay)
+   ========================================================================= */
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root),
+    ::view-transition-new(root),
+    ::view-transition-old(lumi-topbar),
+    ::view-transition-new(lumi-topbar) {
+        animation: none !important;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        animation-delay: 0ms !important;
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    html.motion-ready .lm-reveal {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    body.backdrop-dark .hs2-hero-glow,
+    html.motion-ready .hs2-hero .hs2-dot {
+        animation: none !important;
+    }
+}

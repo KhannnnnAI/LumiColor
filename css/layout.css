@@ -1,0 +1,3526 @@
+/* =========================================================================
+   LUMI COLORS — BỐ CỤC CHÍNH (HEADER KIỂU COLORS.TO, LƯỚI MÀU ĐEN & KHAY GHIM)
+   ========================================================================= */
+
+/* 1. Thanh đầu trang tối giản phong cách colors.to */
+.top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background-color: var(--bg-header);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.top-bar input,
+.top-bar textarea {
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+.top-bar-inner {
+    max-width: 1760px;
+    margin: 0 auto;
+    padding: 0 42px;
+    min-height: 86px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+/* Logo LUMI COLORS */
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: #FFFFFF;
+    flex-shrink: 0;
+    transition: opacity var(--transition-fast);
+}
+
+.brand:hover {
+    opacity: 0.9;
+}
+
+.brand-lockup {
+    display: block;
+    height: 36px;
+    width: auto;
+    flex-shrink: 0;
+}
+
+.brand-wheel {
+    width: auto;
+    height: 36px;
+    flex-shrink: 0;
+    display: block;
+    object-fit: contain;
+}
+
+.brand-title {
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1;
+    color: #FFFFFF;
+    white-space: nowrap;
+}
+
+/* Thanh điều hướng trung tâm */
+.main-nav {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+}
+
+.nav-link {
+    position: relative;
+    border: none;
+    background: transparent;
+    color: #A1A1AA;
+    font-size: 16px;
+    font-weight: 500;
+    padding: 9px 2px;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: color var(--transition-fast);
+}
+
+.nav-link:hover {
+    color: #FFFFFF;
+}
+
+.nav-link.active,
+.nav-tools-trigger.is-open {
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+/* Chấm trắng nhỏ chỉ báo mục đang chọn ngay bên dưới (giống mẫu) */
+.nav-link.active::after,
+.nav-tools-trigger.is-open::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -1px;
+    transform: translateX(-50%);
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #FFFFFF;
+}
+
+.nav-chevron {
+    color: currentColor;
+    opacity: 0.72;
+    transition: transform var(--transition-fast), opacity var(--transition-fast);
+}
+
+.nav-tools-trigger.is-open .nav-chevron {
+    transform: rotate(180deg);
+    opacity: 1;
+}
+
+/* Menu thả xuống Công cụ (Tools Popover) */
+.tools-dropdown-wrap {
+    position: relative;
+}
+
+.tools-popover {
+    position: absolute;
+    top: calc(100% + 14px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: 348px;
+    background: #101013;
+    border: 1px solid #27272D;
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    z-index: 60;
+    animation: popoverFade 0.14s ease;
+}
+
+@keyframes popoverFade {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+}
+
+.tools-popover-head {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #1E1E24;
+}
+
+.tools-popover-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #FFFFFF;
+}
+
+.tools-popover-sub {
+    font-size: 11.5px;
+    color: var(--text-muted);
+}
+
+.tools-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.tools-block-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.01em;
+}
+
+.tools-quick-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.tools-bit-wrap {
+    width: 100%;
+    justify-content: space-between;
+}
+
+.tools-bit-wrap .select-ui {
+    flex: 1;
+}
+
+.tools-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.tools-footer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid #1E1E24;
+}
+
+/* Color Picker gọn trong Tools */
+.picker-trigger {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px 4px 5px;
+    border-radius: 10px;
+    border: 1px solid var(--border-ui);
+    background: var(--bg-control);
+    cursor: pointer;
+    flex: 1;
+    min-width: 0;
+    transition: border-color var(--transition-fast);
+}
+
+.picker-trigger:hover {
+    border-color: #52525B;
+}
+
+.picker-trigger input[type="color"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+}
+
+.picker-swatch {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    flex-shrink: 0;
+}
+
+.picker-label {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+    min-width: 0;
+}
+
+.picker-label strong {
+    font-size: 12px;
+    color: var(--text-ui);
+}
+
+.picker-label small {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-muted);
+}
+
+/* Cụm phải Header: Search Pill + Heart + Sun */
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.header-search-form {
+    display: flex;
+    align-items: center;
+}
+
+.header-search-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    width: 286px;
+    padding: 0 15px;
+    border-radius: 999px;
+    background: #1A1A1D;
+    border: 1px solid #29292E;
+    transition: border-color var(--transition-fast), background-color var(--transition-fast), width var(--transition-fast);
+}
+
+.header-search-pill:hover {
+    border-color: #3A3A42;
+}
+
+.header-search-pill:focus-within {
+    border-color: #52525B;
+    background: #202025;
+}
+
+.header-search-icon {
+    color: #71717A;
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+}
+
+.header-search-input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: #FFFFFF;
+    font-size: 15px;
+    outline: none;
+}
+
+.header-search-input::placeholder {
+    color: #71717A;
+}
+
+.header-kbd {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #71717A;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    flex-shrink: 0;
+    user-select: none;
+}
+
+.header-icon-btn {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: #D4D4D8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.header-icon-btn svg {
+    width: 22px;
+    height: 22px;
+}
+
+.header-icon-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #FFFFFF;
+}
+
+.header-icon-btn.is-active {
+    color: #FFFFFF;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.header-fav-badge {
+    position: absolute;
+    top: 3px;
+    right: 2px;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: #09090B;
+    font-size: 9.5px;
+    font-weight: 800;
+    line-height: 15px;
+    text-align: center;
+}
+
+/* 3. Bảng điều khiển phụ (Nhóm màu / Đồ họa / Nội thất / Pha màu 12-bit) */
+.sub-panel {
+    margin-top: 16px;
+}
+
+.family-header-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+}
+
+.toolbar-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.control-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.range-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.inline-form {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pager-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.slider-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(180px, 1fr));
+    gap: 14px;
+}
+
+.slider-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.slider-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+}
+
+/* 4. Lưới thẻ màu trên nền đen đồng bộ */
+.spread-wrapper {
+    margin-top: 14px;
+}
+
+.spread-hint-bar {
+    margin-bottom: 12px;
+    padding: 9px 14px;
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+    font-size: 12.5px;
+}
+
+.spread-hint-bar strong,
+.spread-hint-bar em {
+    color: var(--text-secondary);
+    font-style: normal;
+}
+
+/* Lưới chia theo ước số chính xác của 56 (28x2 / 14x4 / 8x7 / 4x14 / 2x28) */
+.bridge-grid {
+    display: grid;
+    grid-template-columns: repeat(14, minmax(0, 1fr));
+    gap: 8px;
+    align-items: stretch;
+}
+
+@media (min-width: 3000px) {
+    .bridge-grid {
+        grid-template-columns: repeat(28, minmax(0, 1fr));
+        gap: 8px;
+    }
+}
+
+/* Thẻ màu nền đen tối giản (All-Black Chip) */
+.color-chip {
+    background-color: var(--chip-bg);
+    color: var(--text-ui);
+    border-radius: 8px;
+    border: 1px solid var(--chip-border);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.color-chip:hover {
+    transform: translateY(-2px);
+    border-color: var(--chip-border-hover);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.72);
+    z-index: 2;
+}
+
+.chip-color-area {
+    height: 94px;
+    width: 100%;
+    position: relative;
+    display: flex;
+    overflow: hidden;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.chip-solid,
+.chip-cmyk {
+    flex: 1;
+    height: 100%;
+    position: relative;
+}
+
+/* Chế độ Gọn gàng: chỉ 1 khối màu sạch tinh */
+body.view-simple .chip-cmyk {
+    display: none;
+}
+
+/* Hiệu ứng hạt giấy mịn trên phần mô phỏng in Uncoated */
+body.paper-uncoated .chip-cmyk::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.12;
+    background-image: radial-gradient(rgba(0, 0, 0, 0.36) 0.5px, transparent 0.5px);
+    background-size: 3px 3px;
+}
+
+/* Badge cảnh báo lệch màu nhỏ góc trái (chỉ hiện ở Chuyên sâu) */
+.swatch-gamut-dot {
+    position: absolute;
+    bottom: 6px;
+    left: 6px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.swatch-gamut-dot.dot-ok { background: #10B981; }
+.swatch-gamut-dot.dot-warn { background: #F59E0B; }
+.swatch-gamut-dot.dot-out { background: #EF4444; }
+
+/* Nút thao tác nhanh (Copy / Ghim) hiện khi di chuột */
+.row-hover-actions {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    z-index: 5;
+}
+
+.color-chip:hover .row-hover-actions,
+.color-chip:focus-within .row-hover-actions,
+.color-chip.is-pinned .row-hover-actions {
+    opacity: 1;
+}
+
+.mini-action-btn {
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(9, 9, 11, 0.82);
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 6px;
+    border-radius: 5px;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.mini-action-btn:hover {
+    background: #FFFFFF;
+    color: #09090B;
+}
+
+.mini-action-btn.pinned {
+    background: #059669;
+    border-color: #10B981;
+    color: #FFFFFF;
+}
+
+/* Phần chân thẻ màu nền đen tinh gọn */
+.chip-footer {
+    background: var(--chip-bg);
+    padding: 7px 5px 8px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+}
+
+.chip-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #FAFAFA;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+.chip-tone {
+    font-size: 10.5px;
+    font-weight: 500;
+    color: #A1A1AA;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+.chip-hex {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    color: #D4D4D8;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+.chip-rgb {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 500;
+    color: #71717A;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+.chip-pro {
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    font-weight: 500;
+    color: #8E8E98;
+    line-height: 1.2;
+    margin-top: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+/* Thanh lật trang phía dưới căng đều 2 bên */
+.bottom-pager {
+    margin-top: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.bottom-page-indicator {
+    font-size: 13px;
+    font-weight: 700;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-ui);
+    color: var(--text-ui);
+}
+
+/* 5. Khay ghim dưới cùng (Floating Pinned Tray nền đen mờ) */
+.pinned-tray {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 45;
+    background: rgba(10, 10, 12, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border-ui);
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.65);
+}
+
+.pinned-tray-inner {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+}
+
+.tray-toggle-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-ui);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 8px;
+}
+
+.tray-toggle-btn:hover {
+    background: var(--bg-control);
+}
+
+.tray-title {
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.tray-chevron {
+    font-size: 12px;
+    color: var(--text-muted);
+    transition: transform var(--transition-fast);
+}
+
+.pinned-tray.collapsed .pinned-list,
+.pinned-tray.collapsed .pinned-actions {
+    display: none;
+}
+
+.pinned-tray.collapsed .tray-chevron {
+    transform: rotate(180deg);
+}
+
+.pinned-list {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    overflow-x: auto;
+    flex: 1;
+    min-width: 220px;
+    padding: 2px 0;
+}
+
+.pinned-empty-hint {
+    font-size: 12.5px;
+    color: var(--text-muted);
+}
+
+.pin-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 9px 5px 6px;
+    border-radius: 9px;
+    background: var(--bg-control);
+    border: 1px solid var(--border-ui);
+    color: #FFFFFF;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: border-color var(--transition-fast);
+}
+
+.pin-chip:hover {
+    border-color: #71717A;
+}
+
+.pin-chip-dots {
+    display: inline-flex;
+    width: 24px;
+    height: 18px;
+    border-radius: 5px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.pin-chip-dots span {
+    flex: 1;
+}
+
+.pin-remove {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12px;
+    cursor: pointer;
+    padding: 0 3px;
+    border-radius: 4px;
+}
+
+.pin-remove:hover {
+    color: var(--danger);
+    background: rgba(248, 113, 113, 0.14);
+}
+
+.pinned-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+}
+
+.export-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* =========================================================================
+   RESPONSIVE BREAKPOINTS
+   >= 3000px: 28x2 | 1600-2999px: 14x4 | 960-1599px: 8x7 | 540-959px: 4x14 | <540px: 2x28
+   ========================================================================= */
+@media (max-width: 1599px) {
+    .bridge-grid {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .chip-color-area {
+        height: 104px;
+    }
+}
+
+@media (max-width: 1040px) {
+    .top-bar-inner {
+        flex-wrap: wrap;
+        padding: 12px 16px;
+        gap: 12px 16px;
+    }
+
+    .main-nav {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        gap: 20px;
+        padding-top: 6px;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .header-search-pill {
+        width: 210px;
+    }
+}
+
+@media (max-width: 959px) {
+    .bridge-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+    }
+}
+
+@media (max-width: 860px) {
+    .slider-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .header-search-pill {
+        width: 168px;
+    }
+
+    .header-kbd {
+        display: none;
+    }
+
+    .tools-popover {
+        position: fixed;
+        top: 112px;
+        left: 12px;
+        right: 12px;
+        width: auto;
+        transform: none;
+    }
+
+    @keyframes popoverFade {
+        from { opacity: 0; transform: translateY(-6px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+}
+
+@media (max-width: 539px) {
+    body {
+        padding-bottom: 136px;
+    }
+
+    .main-nav {
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    .nav-link {
+        font-size: 13px;
+    }
+
+    .bridge-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .chip-color-area {
+        height: 92px;
+    }
+
+    .hide-sm {
+        display: none;
+    }
+
+    .row-hover-actions {
+        opacity: 1;
+    }
+
+    .pinned-tray-inner {
+        padding-top: 8px;
+        padding-bottom: 8px;
+    }
+
+    .btn-export {
+        padding: 6px 9px;
+        font-size: 12px;
+    }
+}
+
+@media (hover: none) {
+    .row-hover-actions {
+        opacity: 1;
+    }
+}
+
+/* =========================================================================
+   6. GLOBAL EDITORIAL FOOTER (LUMI COLORS — ÁP DỤNG CHO TOÀN BỘ CÁC TRANG)
+   ========================================================================= */
+.lumi-footer {
+    position: relative;
+    margin-top: 84px;
+    background: linear-gradient(180deg, #070709 0%, #030304 100%);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+}
+
+.lumi-footer-spectrum {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(
+        90deg,
+        rgba(9, 234, 236, 0.85) 0%,
+        rgba(59, 130, 246, 0.85) 20%,
+        rgba(168, 85, 247, 0.85) 38%,
+        rgba(236, 72, 153, 0.85) 54%,
+        rgba(249, 115, 22, 0.85) 70%,
+        rgba(255, 230, 117, 0.9) 85%,
+        rgba(34, 197, 94, 0.85) 100%
+    );
+    background-size: 200% 100%;
+    opacity: 0.78;
+    animation: lumiSpectrumFlow 14s linear infinite;
+}
+
+@keyframes lumiSpectrumFlow {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+}
+
+body.backdrop-light .lumi-footer {
+    background: #FAFAFC;
+    border-top-color: #E4E4E7;
+}
+
+body.backdrop-light .lumi-footer-spectrum {
+    opacity: 0.72;
+}
+
+.lumi-footer::before {
+    content: "";
+    position: absolute;
+    top: -120px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 900px;
+    height: 240px;
+    background: radial-gradient(ellipse at center, rgba(168, 85, 247, 0.08) 0%, rgba(9, 234, 236, 0.05) 35%, transparent 72%);
+    pointer-events: none;
+}
+
+body.backdrop-light .lumi-footer::before {
+    background: radial-gradient(ellipse at center, rgba(168, 85, 247, 0.05) 0%, rgba(9, 234, 236, 0.04) 35%, transparent 72%);
+}
+
+.lumi-footer-inner {
+    position: relative;
+    max-width: 1760px;
+    margin: 0 auto;
+    padding: 58px 42px 26px;
+}
+
+.lumi-footer-grid {
+    display: grid;
+    grid-template-columns: minmax(280px, 1.65fr) repeat(3, minmax(150px, 1fr));
+    gap: 44px 40px;
+    align-items: start;
+}
+
+.lumi-footer-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 390px;
+}
+
+.lumi-footer-logo {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    transition: opacity 160ms ease, transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lumi-footer-logo:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+}
+
+.lumi-footer-logo img {
+    display: block;
+    height: 32px;
+    width: auto;
+}
+
+.lumi-footer-tagline {
+    font-size: 13px;
+    font-weight: 500;
+    font-style: italic;
+    color: #E4E4E7;
+    letter-spacing: 0.02em;
+    margin-top: -6px;
+}
+
+.lumi-footer-desc {
+    font-size: 13.5px;
+    line-height: 1.62;
+    color: #8E8E98;
+}
+
+.lumi-footer-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    flex-wrap: wrap;
+}
+
+.lumi-foot-search-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    height: 38px;
+    padding: 0 11px 0 13px;
+    border-radius: 999px;
+    border: 1px solid #2A2A32;
+    background: #121216;
+    color: #A1A1AA;
+    font-size: 13px;
+    cursor: pointer;
+    transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease, transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lumi-foot-search-btn:hover {
+    border-color: #52525B;
+    background: #18181D;
+    color: #FFFFFF;
+    transform: translateY(-1px);
+}
+
+.lumi-foot-search-btn kbd {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: #71717A;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid #2C2C34;
+    border-radius: 5px;
+    padding: 1px 5px;
+    margin-left: 8px;
+}
+
+.lumi-foot-rand-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid #2A2A32;
+    background: transparent;
+    color: #D4D4D8;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease, transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lumi-foot-rand-btn:hover {
+    border-color: #FFFFFF;
+    background: #FFFFFF;
+    color: #09090B;
+    transform: translateY(-1px);
+}
+
+.lumi-foot-rand-btn:hover svg {
+    transform: rotate(180deg);
+}
+
+.lumi-foot-rand-btn svg {
+    transition: transform 360ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Interactive mini spectrum swatch bar */
+.lumi-foot-swatches {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 8px;
+}
+
+.lumi-foot-sw {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: var(--sw);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), border-radius 220ms ease, box-shadow 220ms ease;
+}
+
+.lumi-foot-sw::after {
+    content: attr(data-label);
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 9px);
+    transform: translateX(-50%) translateY(4px);
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: #141418;
+    border: 1px solid #2C2C34;
+    color: #FFFFFF;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+    transition: opacity 150ms ease, transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 5;
+}
+
+.lumi-foot-sw:hover {
+    transform: translateY(-4px) scale(1.16);
+    border-radius: 999px;
+    border-color: rgba(255, 255, 255, 0.55);
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--sw) 42%, transparent);
+    z-index: 2;
+}
+
+.lumi-foot-sw:hover::after {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* Link columns */
+.lumi-footer-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.lumi-foot-heading {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #FFFFFF;
+    margin: 0;
+}
+
+.lumi-foot-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin: 0;
+    padding: 0;
+}
+
+.lumi-foot-list a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #8E8E98;
+    text-decoration: none;
+    font-size: 13.5px;
+    line-height: 1.35;
+    transition: color 160ms ease, transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lumi-foot-list a:hover {
+    color: #FFFFFF;
+    transform: translateX(4px);
+}
+
+.lumi-foot-count {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: #71717A;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 999px;
+    padding: 1px 6px;
+    transition: color 160ms ease, border-color 160ms ease;
+}
+
+.lumi-foot-list a:hover .lumi-foot-count {
+    color: #E4E4E7;
+    border-color: rgba(255, 255, 255, 0.16);
+}
+
+/* Bottom bar */
+.lumi-footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 20px;
+    margin-top: 40px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    font-size: 12.5px;
+    color: #71717A;
+}
+
+.lumi-foot-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.lumi-foot-copy strong {
+    color: #E4E4E7;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.lumi-foot-dot {
+    color: #3F3F46;
+}
+
+.lumi-foot-utils {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.lumi-foot-util-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid #26262E;
+    background: #111115;
+    color: #D4D4D8;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease, transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.lumi-foot-util-btn:hover {
+    border-color: #52525B;
+    background: #1A1A20;
+    color: #FFFFFF;
+    transform: translateY(-1px);
+}
+
+@media (max-width: 1024px) {
+    .lumi-footer-inner {
+        padding: 46px 24px 22px;
+    }
+
+    .lumi-footer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 36px 28px;
+    }
+
+    .lumi-footer-brand {
+        grid-column: 1 / -1;
+        max-width: 560px;
+    }
+}
+
+@media (max-width: 600px) {
+    .lumi-footer {
+        margin-top: 56px;
+    }
+
+    .lumi-footer-inner {
+        padding: 38px 16px 18px;
+    }
+
+    .lumi-footer-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+
+    .lumi-footer-bottom {
+        margin-top: 28px;
+    }
+}
+
+/* Đảm bảo header & footer đồng nhất kích thước và đường viền trên mọi trang */
+body .top-bar-inner {
+    max-width: 1760px !important;
+    padding-left: 42px !important;
+    padding-right: 42px !important;
+}
+
+body.backdrop-dark .top-bar {
+    background-color: rgba(10, 10, 12, 0.9) !important;
+}
+
+body.backdrop-dark .top-bar-inner {
+    border-bottom-color: rgba(255, 255, 255, 0.09) !important;
+}
+
+body.backdrop-light .top-bar {
+    background-color: rgba(255, 255, 255, 0.92) !important;
+}
+
+body.backdrop-light .top-bar-inner {
+    border-bottom-color: #E4E4E7 !important;
+}
+
+@media (max-width: 1024px) {
+    body .top-bar-inner {
+        padding-left: 24px !important;
+        padding-right: 24px !important;
+    }
+}
+
+@media (max-width: 600px) {
+    body .top-bar-inner {
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+    }
+}
+
+/* =========================================================================
+   7. GLOBAL LIGHT MODE THEME (PHONG CÁCH SÁNG TỐI GIẢN COLORS.TO)
+   ========================================================================= */
+body.backdrop-light {
+    background-color: #FFFFFF;
+    color: #09090B;
+}
+
+/* Scrollbar sáng */
+body.backdrop-light ::-webkit-scrollbar-track {
+    background: #F4F4F5;
+}
+
+body.backdrop-light ::-webkit-scrollbar-thumb {
+    background: #D4D4D8;
+}
+
+body.backdrop-light ::-webkit-scrollbar-thumb:hover {
+    background: #A1A1AA;
+}
+
+body.backdrop-light :focus-visible {
+    outline-color: rgba(9, 9, 11, 0.45);
+}
+
+/* 7.1 Header, Nav, Mega-menu, Search Pill */
+body.backdrop-light .top-bar {
+    background-color: rgba(255, 255, 255, 0.92);
+}
+
+body.backdrop-light .top-bar-inner,
+body.backdrop-light:has(.ex-page-shell) .top-bar-inner,
+body.backdrop-light:has(.pg-page-shell) .top-bar-inner,
+body.backdrop-light:has(.mx-page-shell) .top-bar-inner,
+body.backdrop-light:has(.gr-page-shell) .top-bar-inner,
+body.backdrop-light:has(.ut-page-shell) .top-bar-inner,
+body.backdrop-light:has(.cc-page-shell) .top-bar-inner,
+body.backdrop-light:has(.tw-page-shell) .top-bar-inner,
+body.backdrop-light:has(.cv-page-shell) .top-bar-inner,
+body.backdrop-light:has(.pk-page-shell) .top-bar-inner {
+    border-bottom-color: #E4E4E7;
+}
+
+body.backdrop-light .brand {
+    color: #09090B;
+}
+
+body.backdrop-light .nav-link {
+    color: #52525B;
+}
+
+body.backdrop-light .nav-link:hover,
+body.backdrop-light .nav-link.active,
+body.backdrop-light .nav-tools-trigger.is-open {
+    color: #09090B;
+}
+
+body.backdrop-light .nav-link.active::after,
+body.backdrop-light .nav-tools-trigger.is-open::after {
+    background: #09090B;
+}
+
+body.backdrop-light .header-search-pill {
+    background: #F4F4F5;
+    border-color: #E4E4E7;
+}
+
+body.backdrop-light .header-search-pill:hover {
+    border-color: #D4D4D8;
+    background: #EFEFF2;
+}
+
+body.backdrop-light .header-search-pill:focus-within {
+    background: #FFFFFF;
+    border-color: #09090B;
+}
+
+body.backdrop-light .header-search-input {
+    color: #09090B;
+}
+
+body.backdrop-light .header-search-input::placeholder,
+body.backdrop-light .header-search-icon,
+body.backdrop-light .header-kbd {
+    color: #71717A;
+}
+
+body.backdrop-light .header-icon-btn {
+    color: #27272A;
+}
+
+body.backdrop-light .header-icon-btn:hover {
+    background: #F4F4F5;
+    color: #09090B;
+}
+
+body.backdrop-light .header-icon-btn.is-active {
+    background: #F4F4F5;
+    color: #09090B;
+}
+
+body.backdrop-light .header-fav-badge {
+    background: #09090B;
+    color: #FFFFFF;
+}
+
+body.backdrop-light .tools-mega-menu,
+body.backdrop-light .tools-popover {
+    background: #FFFFFF;
+    border-color: #E4E4E7;
+    box-shadow: 0 24px 64px rgba(9, 9, 11, 0.14);
+}
+
+body.backdrop-light .tools-col-heading {
+    color: #71717A;
+}
+
+body.backdrop-light .mega-item {
+    color: #27272A;
+}
+
+body.backdrop-light .mega-item:hover,
+body.backdrop-light .mega-item.is-active {
+    background: #F4F4F5;
+    color: #09090B;
+}
+
+body.backdrop-light .tools-mega-settings {
+    background: #FAFAFB;
+    border-top-color: #ECECF0;
+}
+
+body.backdrop-light .tools-mega-footer {
+    background: #FFFFFF;
+    border-top-color: #ECECF0;
+}
+
+body.backdrop-light .tools-footer-row,
+body.backdrop-light .tools-popover-head {
+    border-color: #ECECF0;
+}
+
+body.backdrop-light .mega-setting-chip {
+    background: #FFFFFF;
+    border-color: #E4E4E7;
+    color: #09090B;
+    box-shadow: 0 1px 2px rgba(9, 9, 11, 0.04);
+}
+
+body.backdrop-light .mega-select {
+    color: #09090B;
+}
+
+body.backdrop-light .mega-select option {
+    background: #FFFFFF;
+    color: #09090B;
+}
+
+body.backdrop-light .mega-seg {
+    background: #F1F1F4;
+    border-color: #E4E4E7;
+}
+
+body.backdrop-light .mega-seg .seg-btn {
+    color: #52525B;
+}
+
+body.backdrop-light .mega-seg .seg-btn.active {
+    background: #FFFFFF;
+    color: #09090B;
+    box-shadow: 0 1px 2px rgba(9, 9, 11, 0.08);
+}
+
+body.backdrop-light .mega-foot-btn {
+    background: transparent;
+    border: none;
+    color: #18181B;
+}
+
+body.backdrop-light .mega-foot-btn:hover {
+    background: #F4F4F5;
+    color: #09090B;
+}
+
+/* 7.2 Global Controls, Buttons, Inputs & Cards */
+body.backdrop-light .btn {
+    background: #FFFFFF;
+    border-color: #E4E4E7;
+    color: #09090B;
+}
+
+body.backdrop-light .btn:hover {
+    background: #F4F4F5;
+    border-color: #D4D4D8;
+}
+
+body.backdrop-light .btn-primary {
+    background: #09090B;
+    border-color: #09090B;
+    color: #FFFFFF;
+}
+
+body.backdrop-light .btn-primary:hover {
+    background: #27272A;
+    border-color: #27272A;
+}
+
+body.backdrop-light .input-ui,
+body.backdrop-light .select-ui,
+body.backdrop-light .segmented {
+    background: #F4F4F5;
+    border-color: #E4E4E7;
+    color: #09090B;
+}
+
+body.backdrop-light .seg-btn {
+    color: #52525B;
+}
+
+body.backdrop-light .seg-btn.active {
+    background: #FFFFFF;
+    color: #09090B;
+    box-shadow: 0 1px 3px rgba(9, 9, 11, 0.08);
+}
+
+body.backdrop-light .surface-card,
+body.backdrop-light .spread-hint-bar {
+    background: #F8F8FA;
+    border-color: #E4E4E7;
+    color: #3F3F46;
+}
+
+body.backdrop-light .spread-hint-bar strong,
+body.backdrop-light .spread-hint-bar em {
+    color: #09090B;
+}
+
+/* Catalog Chips */
+body.backdrop-light .color-chip {
+    background: #FFFFFF;
+    border-color: #E4E4E7;
+    box-shadow: 0 2px 8px rgba(9, 9, 11, 0.05);
+}
+
+body.backdrop-light .color-chip:hover {
+    border-color: #A1A1AA;
+    box-shadow: 0 10px 24px rgba(9, 9, 11, 0.1);
+}
+
+body.backdrop-light .chip-footer {
+    background: #FFFFFF;
+}
+
+body.backdrop-light .chip-title {
+    color: #09090B;
+}
+
+body.backdrop-light .chip-tone,
+body.backdrop-light .chip-hex,
+body.backdrop-light .chip-rgb {
+    color: #52525B;
+}
+
+/* 7.3 Pinned Tray & Modals (Inspector, Guide, Find a color) */
+body.backdrop-light .pinned-tray {
+    background: rgba(255, 255, 255, 0.94);
+    border-top-color: #E4E4E7;
+    box-shadow: 0 -8px 28px rgba(9, 9, 11, 0.08);
+}
+
+body.backdrop-light .pin-chip {
+    background: #F4F4F5;
+    border-color: #E4E4E7;
+    color: #09090B;
+}
+
+body.backdrop-light .modal-overlay {
+    background: rgba(15, 23, 42, 0.34);
+}
+
+body.backdrop-light .modal-card {
+    background: #FFFFFF;
+    border-color: #E4E4E7;
+    color: #09090B;
+    box-shadow: 0 28px 72px rgba(9, 9, 11, 0.18);
+}
+
+body.backdrop-light .copy-chip {
+    background: #F4F4F5;
+    border-color: #E4E4E7;
+    color: #09090B;
+}
+
+body.backdrop-light .copy-chip:hover {
+    background: #09090B;
+    border-color: #09090B;
+    color: #FFFFFF;
+}
+
+body.backdrop-light .guide-num {
+    background: #09090B;
+    color: #FFFFFF;
+}
+
+body.backdrop-light .guide-step code {
+    color: #09090B;
+    background: #FFFFFF;
+}
+
+/* Find a color Modal Light */
+body.backdrop-light .find-color-card {
+    background: #FFFFFF;
+    border-color: #E4E4E7;
+    box-shadow: 0 28px 80px rgba(9, 9, 11, 0.18);
+}
+
+body.backdrop-light .find-color-title,
+body.backdrop-light .find-color-name,
+body.backdrop-light .find-color-empty strong {
+    color: #09090B;
+}
+
+body.backdrop-light .find-color-close {
+    color: #71717A;
+}
+
+body.backdrop-light .find-color-close:hover {
+    background: #F4F4F5;
+    color: #09090B;
+}
+
+body.backdrop-light .find-color-input-wrap {
+    background: #F8F8FA;
+    border-color: #D4D4D8;
+}
+
+body.backdrop-light .find-color-input-wrap:focus-within {
+    background: #FFFFFF;
+    border-color: #09090B;
+    box-shadow: 0 0 0 1px rgba(9, 9, 11, 0.08);
+}
+
+body.backdrop-light .find-color-search-icon,
+body.backdrop-light .find-color-input {
+    color: #09090B;
+}
+
+body.backdrop-light .find-color-input::placeholder,
+body.backdrop-light .find-color-hint,
+body.backdrop-light .find-color-sub,
+body.backdrop-light .find-color-empty {
+    color: #71717A;
+}
+
+body.backdrop-light .find-color-item:hover,
+body.backdrop-light .find-color-item.is-active {
+    background: #F4F4F5;
+    border-color: #E4E4E7;
+}
+
+body.backdrop-light .find-color-hex {
+    color: #3F3F46;
+}
+
+body.backdrop-light .find-color-footer {
+    border-top-color: #ECECF0;
+    color: #71717A;
+}
+
+body.backdrop-light .find-color-footer kbd {
+    background: #F4F4F5;
+    border-color: #E4E4E7;
+    color: #18181B;
+}
+
+/* 7.4 Footer Light */
+body.backdrop-light .lumi-footer-tagline {
+    color: #18181B;
+}
+
+body.backdrop-light .lumi-footer-desc,
+body.backdrop-light .lumi-foot-list a {
+    color: #52525B;
+}
+
+body.backdrop-light .lumi-foot-heading,
+body.backdrop-light .lumi-foot-list a:hover,
+body.backdrop-light .lumi-foot-copy strong {
+    color: #09090B;
+}
+
+body.backdrop-light .lumi-foot-count {
+    background: #F4F4F5;
+    border-color: #E4E4E7;
+    color: #52525B;
+}
+
+body.backdrop-light .lumi-foot-search-btn,
+body.backdrop-light .lumi-foot-util-btn {
+    background: #FFFFFF;
+    border-color: #E4E4E7;
+    color: #27272A;
+}
+
+body.backdrop-light .lumi-foot-search-btn:hover,
+body.backdrop-light .lumi-foot-util-btn:hover {
+    border-color: #A1A1AA;
+    background: #F4F4F5;
+    color: #09090B;
+}
+
+body.backdrop-light .lumi-foot-search-btn kbd {
+    background: #F4F4F5;
+    border-color: #E4E4E7;
+    color: #71717A;
+}
+
+body.backdrop-light .lumi-foot-rand-btn {
+    background: #FFFFFF;
+    border-color: #E4E4E7;
+    color: #09090B;
+}
+
+body.backdrop-light .lumi-foot-rand-btn:hover {
+    background: #09090B;
+    border-color: #09090B;
+    color: #FFFFFF;
+}
+
+body.backdrop-light .lumi-footer-bottom {
+    border-top-color: #E4E4E7;
+    color: #71717A;
+}
+
+body.backdrop-light .lumi-foot-sw {
+    border-color: rgba(9, 9, 11, 0.12);
+    box-shadow: 0 3px 10px rgba(9, 9, 11, 0.12);
+}
+
+/* 7.5 Home Studio Light (index.html) */
+body.backdrop-light .hs2-hero,
+body.backdrop-light .hs2-card,
+body.backdrop-light .hs2-cat-card,
+body.backdrop-light .hs2-tool-tile,
+body.backdrop-light .hs2-coty-card,
+body.backdrop-light .hs2-pal-card,
+body.backdrop-light .hs2-empty-box {
+    background: #F6F6F8;
+    border-color: #E4E4E7;
+    color: #09090B;
+}
+
+body.backdrop-light .hs2-guide-grid {
+    border-top-color: #E4E4E7;
+}
+
+body.backdrop-light .hs2-guide-grid > div {
+    background: transparent;
+    border: none;
+}
+
+body.backdrop-light .hs2-hero {
+    background: linear-gradient(180deg, #FAFAFC 0%, #F3F3F6 100%);
+    border: none;
+}
+
+body.backdrop-light .hs2-hero-dock {
+    border: none;
+    background: transparent;
+}
+
+/* Quạt màu 3D trong Light Mode — bóng mềm studio, đinh tán bạc, nền sáng sạch */
+body.backdrop-light .hs2-hero::before {
+    background-image: radial-gradient(rgba(9, 9, 11, 0.05) 1px, transparent 1px);
+}
+
+body.backdrop-light .hs2-deck-card {
+    border: none;
+    background-clip: padding-box;
+    overflow: hidden;
+    box-shadow:
+        0 14px 28px rgba(15, 23, 42, 0.13),
+        0 3px 8px rgba(15, 23, 42, 0.06);
+}
+
+body.backdrop-light .hs2-deck-card:hover {
+    box-shadow:
+        0 20px 38px rgba(15, 23, 42, 0.18),
+        0 6px 14px rgba(15, 23, 42, 0.08);
+}
+
+body.backdrop-light .hs2-deck-rivet {
+    background: radial-gradient(circle at 32% 30%, #FFFFFF 0%, #E4E4E7 52%, #A1A1AA 100%);
+    border-color: rgba(255, 255, 255, 0.85);
+    box-shadow:
+        0 2px 6px rgba(15, 23, 42, 0.24),
+        inset 0 1px 1px rgba(255, 255, 255, 0.9);
+}
+
+body.backdrop-light .hs2-chip-hex {
+    background: rgba(9, 9, 11, 0.24);
+    backdrop-filter: blur(6px);
+}
+
+body.backdrop-light .hs2-chip-name {
+    text-shadow: 0 1px 4px rgba(9, 9, 11, 0.18);
+}
+
+body.backdrop-light .hs2-title,
+body.backdrop-light .hs2-sec-head h2,
+body.backdrop-light .hs2-cat-card h3,
+body.backdrop-light .hs2-tool-tile strong,
+body.backdrop-light .hs2-coty-name,
+body.backdrop-light .hs2-pal-name,
+body.backdrop-light .hs2-guide-grid h3,
+body.backdrop-light .hs2-stats-bar strong {
+    color: #09090B;
+}
+
+body.backdrop-light .hs2-subtitle,
+body.backdrop-light .hs2-cat-card p,
+body.backdrop-light .hs2-guide-grid p,
+body.backdrop-light .hs2-tool-tile span,
+body.backdrop-light .hs2-coty-code,
+body.backdrop-light .hs2-pal-cat,
+body.backdrop-light .hs2-text-link {
+    color: #52525B;
+}
+
+body.backdrop-light .hs2-btn-white {
+    background: #09090B;
+    color: #FFFFFF;
+    border-color: #09090B;
+}
+
+body.backdrop-light .hs2-btn-white:hover {
+    background: #27272A;
+}
+
+body.backdrop-light .hs2-btn-dark,
+body.backdrop-light .hs2-chip-btn,
+body.backdrop-light .hs2-icon-btn,
+body.backdrop-light .hs2-filter-pill,
+body.backdrop-light .hs2-fav-btn {
+    background: #FFFFFF;
+    border-color: #E4E4E7;
+    color: #18181B;
+}
+
+body.backdrop-light .hs2-filter-pill.active {
+    background: #09090B;
+    border-color: #09090B;
+    color: #FFFFFF;
+}
+
+body.backdrop-light .hs2-seg {
+    background: #E9E9EE;
+}
+
+body.backdrop-light .hs2-seg-btn {
+    color: #52525B;
+}
+
+body.backdrop-light .hs2-seg-btn.active {
+    background: #FFFFFF;
+    color: #09090B;
+}
+
+body.backdrop-light .hs2-code {
+    background: #F4F4F5;
+    border-color: #D4D4D8;
+    color: #18181B;
+}
+
+/* 7.6 Color Family Directory & Shades (nhom-mau.html, shades-of-*.html) */
+body.backdrop-light .fh-title,
+body.backdrop-light .fh-card-title,
+body.backdrop-light .fh-crumb-current {
+    color: #09090B;
+}
+
+body.backdrop-light .fh-subtitle,
+body.backdrop-light .fh-crumb-link,
+body.backdrop-light .fh-card-desc,
+body.backdrop-light .fh-card-counts {
+    color: #52525B;
+}
+
+body.backdrop-light .fh-card {
+    background: #F4F4F6;
+    border-color: #E4E4E7;
+}
+
+body.backdrop-light .fh-card:hover {
+    background: #FFFFFF;
+    border-color: #A1A1AA;
+    box-shadow: 0 12px 30px rgba(9, 9, 11, 0.08);
+}
+
+body.backdrop-light .fh-chip,
+body.backdrop-light .fh-bit-btn,
+body.backdrop-light .fh-seg-btn,
+body.backdrop-light .fh-search-inp,
+body.backdrop-light .fd-fam-link-chip {
+    background: #FFFFFF;
+    border-color: #E4E4E7;
+    color: #18181B;
+}
+
+body.backdrop-light .fh-bit-btn.is-active,
+body.backdrop-light .fh-seg-btn.is-active {
+    background: #09090B;
+    border-color: #09090B;
+    color: #FFFFFF;
+}
+
+/* 7.7 RAL Classic Directory & Detail (ral.html, ral-color.html) */
+body.backdrop-light .ral-hero-banner {
+    background: linear-gradient(125deg, #F5F4EF 0%, #EEEDE7 100%);
+    border: 1px solid #E4E2D9;
+    box-shadow: 0 12px 32px rgba(9, 9, 11, 0.07);
+}
+
+body.backdrop-light .ral-hero-eyebrow,
+body.backdrop-light .ral-hero-sub,
+body.backdrop-light .rc-fan-legend {
+    color: #52525B;
+}
+
+body.backdrop-light .ral-hero-title,
+body.backdrop-light .ral-section-title,
+body.backdrop-light .ral-card-name,
+body.backdrop-light .ral-list-name strong,
+body.backdrop-light .ral-detail-sec-title,
+body.backdrop-light .ral-val-text,
+body.backdrop-light .ral-bc-current,
+body.backdrop-light .ral-similar-title,
+body.backdrop-light .ral-contrast-title,
+body.backdrop-light .ral-match-info strong {
+    color: #09090B;
+}
+
+body.backdrop-light .ral-search-box,
+body.backdrop-light .ral-view-toggle,
+body.backdrop-light .ral-fam-btn,
+body.backdrop-light .ral-btn-ghost,
+body.backdrop-light .ral-circle-arrow,
+body.backdrop-light .ral-matcher-drawer,
+body.backdrop-light .ral-matcher-card,
+body.backdrop-light .ral-swatch-card,
+body.backdrop-light .ral-list-row,
+body.backdrop-light .ral-values-table,
+body.backdrop-light .ral-cmyk-card,
+body.backdrop-light .ral-match-row,
+body.backdrop-light .ral-contrast-item {
+    background: #FFFFFF;
+    border-color: #E4E4E7;
+    color: #18181B;
+}
+
+body.backdrop-light .ral-btn-ghost {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+body.backdrop-light .ral-view-btn,
+body.backdrop-light .ral-bc-link,
+body.backdrop-light .ral-card-hex-btn,
+body.backdrop-light .ral-val-key,
+body.backdrop-light .ral-detail-sec-sub,
+body.backdrop-light .ral-section-range,
+body.backdrop-light .ral-aa-score,
+body.backdrop-light .ral-match-brand,
+body.backdrop-light .ral-match-hex {
+    color: #52525B;
+}
+
+body.backdrop-light .ral-fam-btn.active,
+body.backdrop-light .ral-view-btn.active {
+    background: #09090B;
+    border-color: #09090B;
+    color: #FFFFFF;
+}
+
+body.backdrop-light .ral-search-input {
+    color: #09090B;
+}
+
+body.backdrop-light .ral-val-row,
+body.backdrop-light .ral-cmyk-cell {
+    border-color: #ECECF0;
+}
+
+body.backdrop-light .ral-val-row:hover {
+    background: #F8F8FA;
+}
+
+body.backdrop-light .ral-val-copy {
+    color: #71717A;
+}
+
+body.backdrop-light .ral-val-copy:hover {
+    color: #09090B;
+    background: #F4F4F5;
+}
+
+body.backdrop-light .ral-inline-link {
+    color: #09090B;
+}
+
+body.backdrop-light .ral-swatch-card .ral-card-info {
+    background: #FFFFFF;
+}
+
+/* 7.8 PT Colors Directory & Detail (do-hoa-pt, noi-that-pt, pt-color.html) */
+body.backdrop-light .pt-hero-fullbleed {
+    background: #F3F2EC;
+    border-bottom: 1px solid #E4E2D8;
+}
+
+body.backdrop-light .pt-hero-eyebrow,
+body.backdrop-light .pt-hero-sub,
+body.backdrop-light .pt-count-label,
+body.backdrop-light .ptd-op-caption,
+body.backdrop-light .ptd-ctrl-label,
+body.backdrop-light .ptd-val-key,
+body.backdrop-light .ptd-ral-sub,
+body.backdrop-light .ptd-ral-de,
+body.backdrop-light .ptd-ink-notes,
+body.backdrop-light .ptd-rec-note,
+body.backdrop-light .ptd-wcag-score small {
+    color: #52525B;
+}
+
+body.backdrop-light .pt-hero-title,
+body.backdrop-light .pt-swatch-code,
+body.backdrop-light .ptd-sec-heading,
+body.backdrop-light .ptd-val-mono,
+body.backdrop-light .ptd-ral-name,
+body.backdrop-light .ptd-wcag-label,
+body.backdrop-light .ptd-wcag-score,
+body.backdrop-light .ptd-ink-col strong,
+body.backdrop-light .ptd-ink-notes strong,
+body.backdrop-light .ptd-rec-note strong {
+    color: #09090B;
+}
+
+body.backdrop-light .pt-btn-outline,
+body.backdrop-light .pt-select-box,
+body.backdrop-light .pt-filter-trigger,
+body.backdrop-light .pt-grid-toggle-btn,
+body.backdrop-light .pt-ink-bar,
+body.backdrop-light .ptd-sq-arrow,
+body.backdrop-light .ptd-ink-select-wrap,
+body.backdrop-light .ptd-remix-btn,
+body.backdrop-light .ptd-save-poster-btn,
+body.backdrop-light .ptd-ral-card,
+body.backdrop-light .ptd-wcag-row,
+body.backdrop-light .ptd-nearby-card {
+    background: #FFFFFF;
+    border-color: #E4E4E7;
+    color: #09090B;
+}
+
+body.backdrop-light .pt-filter-trigger {
+    box-shadow: 0 1px 2px rgba(9, 9, 11, 0.04);
+}
+
+body.backdrop-light .pt-filter-trigger:hover {
+    background: #FAFAFB;
+    border-color: #D4D4D8;
+}
+
+body.backdrop-light .pt-filter-trigger:focus-visible,
+body.backdrop-light .pt-filter-dd.is-open .pt-filter-trigger {
+    background: #FFFFFF;
+    border-color: #18181B;
+    box-shadow: 0 0 0 3px rgba(9, 9, 11, 0.07), 0 4px 12px rgba(9, 9, 11, 0.08);
+}
+
+body.backdrop-light .pt-dd-lead-icon,
+body.backdrop-light .pt-filter-chevron {
+    color: #71717A;
+}
+
+body.backdrop-light .pt-dd-lead-icon.is-coty {
+    color: #D97706;
+}
+
+body.backdrop-light .pt-filter-dd.is-open .pt-filter-chevron {
+    color: #09090B;
+}
+
+body.backdrop-light .pt-filter-menu {
+    background: rgba(255, 255, 255, 0.98);
+    border-color: #E4E4E7;
+    box-shadow: 0 22px 52px rgba(9, 9, 11, 0.14), 0 4px 14px rgba(9, 9, 11, 0.06);
+}
+
+body.backdrop-light .pt-dd-heading {
+    color: #71717A;
+}
+
+body.backdrop-light .pt-dd-heading-meta {
+    color: #A1A1AA;
+}
+
+body.backdrop-light .pt-dd-item {
+    color: #18181B;
+}
+
+body.backdrop-light .pt-dd-item:hover,
+body.backdrop-light .pt-dd-item:focus-visible {
+    background: #F4F4F6;
+    color: #09090B;
+}
+
+body.backdrop-light .pt-dd-item.is-active {
+    background: #F1F1F5;
+    border-color: #E4E4E7;
+    color: #09090B;
+}
+
+body.backdrop-light .pt-dd-icon {
+    background: #F4F4F5;
+    border-color: #E4E4E7;
+    color: #52525B;
+}
+
+body.backdrop-light .pt-dd-item:hover .pt-dd-icon,
+body.backdrop-light .pt-dd-item.is-active .pt-dd-icon {
+    background: #FFFFFF;
+    color: #09090B;
+}
+
+body.backdrop-light .pt-dd-icon.is-coty {
+    background: linear-gradient(135deg, #FEF3C7, #FCE7F3);
+    border-color: #FDE68A;
+    color: #D97706;
+}
+
+body.backdrop-light .pt-dd-item.is-active .pt-dd-icon.is-coty {
+    color: #B45309;
+}
+
+body.backdrop-light .pt-dd-text small {
+    color: #71717A;
+}
+
+body.backdrop-light .pt-dd-count {
+    background: #F4F4F5;
+    border-color: #E4E4E7;
+    color: #52525B;
+}
+
+body.backdrop-light .pt-dd-item.is-active .pt-dd-count {
+    background: #09090B;
+    border-color: #09090B;
+    color: #FFFFFF;
+}
+
+body.backdrop-light .pt-dd-check {
+    color: #09090B;
+}
+
+body.backdrop-light .pt-dd-divider {
+    background: #ECECF0;
+}
+
+body.backdrop-light .pt-dd-fam-item {
+    color: #27272A;
+}
+
+body.backdrop-light .pt-dd-fam-item:hover,
+body.backdrop-light .pt-dd-fam-item:focus-visible {
+    background: #F4F4F6;
+    color: #09090B;
+}
+
+body.backdrop-light .pt-dd-fam-item.is-active {
+    background: #F1F1F5;
+    border-color: #E4E4E7;
+    color: #09090B;
+}
+
+body.backdrop-light .pt-dd-dot {
+    box-shadow: inset 0 0 0 1px rgba(9, 9, 11, 0.14), 0 1px 2px rgba(9, 9, 11, 0.08);
+}
+
+body.backdrop-light .pt-dd-fam-count {
+    color: #A1A1AA;
+}
+
+body.backdrop-light .pt-dd-fam-item.is-active .pt-dd-fam-count {
+    color: #52525B;
+}
+
+body.backdrop-light .pt-search-underline {
+    border-bottom-color: #D4D4D8;
+    color: #09090B;
+}
+
+body.backdrop-light .pt-search-input,
+body.backdrop-light .ptd-ink-select {
+    color: #09090B;
+}
+
+body.backdrop-light .ptd-ink-select option {
+    background: #FFFFFF;
+    color: #09090B;
+}
+
+body.backdrop-light .ptd-offset-range {
+    background: #E4E4E7;
+}
+
+body.backdrop-light .ptd-offset-range:hover {
+    background: #D4D4D8;
+}
+
+body.backdrop-light .ptd-offset-range::-webkit-slider-thumb {
+    background: #09090B;
+    border-color: #FFFFFF;
+    box-shadow: 0 1px 4px rgba(9, 9, 11, 0.24);
+}
+
+body.backdrop-light .ptd-offset-range::-webkit-slider-thumb:hover {
+    box-shadow: 0 0 0 4px rgba(9, 9, 11, 0.09), 0 1px 4px rgba(9, 9, 11, 0.24);
+}
+
+body.backdrop-light .ptd-offset-range::-moz-range-thumb {
+    background: #09090B;
+    border-color: #FFFFFF;
+    box-shadow: 0 1px 4px rgba(9, 9, 11, 0.24);
+}
+
+body.backdrop-light .ptd-offset-range::-moz-range-thumb:hover {
+    box-shadow: 0 0 0 4px rgba(9, 9, 11, 0.09), 0 1px 4px rgba(9, 9, 11, 0.24);
+}
+
+body.backdrop-light .ptd-offset-range:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 4px rgba(9, 9, 11, 0.14);
+}
+
+body.backdrop-light .ptd-offset-range:focus-visible::-moz-range-thumb {
+    box-shadow: 0 0 0 4px rgba(9, 9, 11, 0.14);
+}
+
+body.backdrop-light .gr-compare-check,
+body.backdrop-light input[type="range"].rgb-slider {
+    accent-color: #09090B;
+}
+
+body.backdrop-light .pt-swatch-hex-btn {
+    color: #71717A;
+}
+
+body.backdrop-light .pt-swatch-hex-btn:hover {
+    color: #09090B;
+}
+
+body.backdrop-light .ptd-val-row {
+    border-bottom-color: #ECECF0;
+}
+
+body.backdrop-light .ptd-val-row:hover {
+    background: #F8F8FA;
+}
+
+body.backdrop-light .ptd-ink-well {
+    background: #F1F1F4;
+    border-color: #E4E4E7;
+}
+
+body.backdrop-light .pt-swatch-meta,
+body.backdrop-light .ptd-nearby-card .pt-swatch-meta {
+    background: #FFFFFF;
+}
+
+/* 7.9 Tailwind Colors Light (giữ hero tối rực sắc như mẫu colors.to) */
+body.backdrop-light .tw-page-shell {
+    background: #FFFFFF;
+}
+
+body.backdrop-light .tw-fam-col,
+body.backdrop-light .tw-shade-num,
+body.backdrop-light .tw-row h2,
+body.backdrop-light .tw-fam-title {
+    color: #09090B;
+}
+
+body.backdrop-light .tw-hex-code,
+body.backdrop-light .tw-shade-head {
+    color: #71717A;
+}
+
+body.backdrop-light .tw-tile {
+    border-color: rgba(9, 9, 11, 0.06);
+}
+
+/* 7.10 Color Detail (color.html) Light */
+body.backdrop-light .cd-subnav {
+    background: rgba(255, 255, 255, 0.94);
+    border-bottom-color: #E4E4E7;
+}
+
+body.backdrop-light .cd-subnav-links a {
+    color: #52525B;
+}
+
+body.backdrop-light .cd-subnav-links a.is-active,
+body.backdrop-light .cd-subnav-links a:hover,
+body.backdrop-light .cd-sec-title,
+body.backdrop-light .cd-about-title,
+body.backdrop-light .cd-psych-title,
+body.backdrop-light .cd-kv-v {
+    color: #09090B;
+}
+
+body.backdrop-light .cd-kv-table,
+body.backdrop-light .cd-faq-item,
+body.backdrop-light .cd-export-btn,
+body.backdrop-light .cd-link-btn {
+    background: #FFFFFF;
+    border-color: #E4E4E7;
+    color: #09090B;
+}
+
+body.backdrop-light .cd-kv-row {
+    border-color: #ECECF0;
+}
+
+body.backdrop-light .cd-kv-k,
+body.backdrop-light .cd-about-p,
+body.backdrop-light .cd-psych-block p,
+body.backdrop-light .cd-faq-item p {
+    color: #52525B;
+}
+
+/* 7.11 All Tool Studios Light (Picker, Extractor, Converter, Gradient, Contrast, Palette Gen, UI Theme) */
+body.backdrop-light .tool-main-title,
+body.backdrop-light .pk-crumb-current,
+body.backdrop-light .pk-fmt-val,
+body.backdrop-light .ex-title,
+body.backdrop-light .ex-details-heading,
+body.backdrop-light .ex-kv-val,
+body.backdrop-light .ex-ref-name,
+body.backdrop-light .h2r-title,
+body.backdrop-light .h2r-out-val,
+body.backdrop-light .h2r-guide-title,
+body.backdrop-light .h2r-formula-title,
+body.backdrop-light .h2ral-title,
+body.backdrop-light .h2ral-best-title,
+body.backdrop-light .h2ral-samples-title,
+body.backdrop-light .cv-more-heading,
+body.backdrop-light .contrast-big-num,
+body.backdrop-light .mx-kv-val,
+body.backdrop-light .mx-ramp-title,
+body.backdrop-light .conv-wb-title,
+body.backdrop-light .conv-primary-val,
+body.backdrop-light .conv-card-title {
+    color: #09090B;
+}
+
+body.backdrop-light .pk-crumb-link,
+body.backdrop-light .pk-slider-label,
+body.backdrop-light .pk-slider-val,
+body.backdrop-light .pk-recent-title,
+body.backdrop-light .ex-meta-label,
+body.backdrop-light .ex-slider-label,
+body.backdrop-light .ex-slider-val,
+body.backdrop-light .ex-recent-name,
+body.backdrop-light .h2r-field-label,
+body.backdrop-light .h2r-sl-name,
+body.backdrop-light .h2r-sl-val,
+body.backdrop-light .mx-pct {
+    color: #52525B;
+}
+
+body.backdrop-light .pk-input-pill,
+body.backdrop-light .pk-pill-btn,
+body.backdrop-light .pk-icon-pill-btn,
+body.backdrop-light .pk-top-btn,
+body.backdrop-light .pk-recent-popover,
+body.backdrop-light .pk-btn-ghost,
+body.backdrop-light .ex-icon-round-btn,
+body.backdrop-light .ex-btn-ghost,
+body.backdrop-light .ex-toggle-pins-btn,
+body.backdrop-light .ex-recent-item,
+body.backdrop-light .h2r-round-btn,
+body.backdrop-light .h2r-field-box,
+body.backdrop-light .h2r-out-card,
+body.backdrop-light .h2r-formula-card,
+body.backdrop-light .h2ral-input-bar,
+body.backdrop-light .h2ral-pill-btn,
+body.backdrop-light .h2ral-series-select,
+body.backdrop-light .h2ral-sample-card,
+body.backdrop-light .h2ral-compare-btn,
+body.backdrop-light .cv-chip-btn,
+body.backdrop-light .cv-mode-toggle,
+body.backdrop-light .cv-batch-pill,
+body.backdrop-light .gr-type-seg,
+body.backdrop-light .gr-select-wrap,
+body.backdrop-light .gr-stop-pill,
+body.backdrop-light .gr-op-btn,
+body.backdrop-light .code-copy-box,
+body.backdrop-light .cc-input-box,
+body.backdrop-light .cc-select-wrap,
+body.backdrop-light .cc-hex-pill,
+body.backdrop-light .pg-stepper,
+body.backdrop-light .pg-round-btn,
+body.backdrop-light .pg-pill-btn,
+body.backdrop-light .pg-pattern-seg,
+body.backdrop-light .pg-export-menu,
+body.backdrop-light .pg-modal-card,
+body.backdrop-light .mx-color-pill,
+body.backdrop-light .mx-space-seg,
+body.backdrop-light .mx-round-btn,
+body.backdrop-light .mx-preset-btn,
+body.backdrop-light .tool-tab-pill,
+body.backdrop-light .conv-ch-box,
+body.backdrop-light .conv-primary-out,
+body.backdrop-light .conv-match-item,
+body.backdrop-light .pal-lib-card,
+body.backdrop-light .theme-code-pre,
+body.backdrop-light .h2r-formula-pre {
+    background: #FFFFFF;
+    border-color: #E4E4E7;
+    color: #09090B;
+}
+
+body.backdrop-light .code-copy-box,
+body.backdrop-light .h2r-formula-pre,
+body.backdrop-light .theme-code-pre,
+body.backdrop-light .gr-type-seg,
+body.backdrop-light .pg-pattern-seg,
+body.backdrop-light .mx-space-seg,
+body.backdrop-light .cv-mode-toggle {
+    background: #F4F4F5;
+}
+
+body.backdrop-light .pk-css-input,
+body.backdrop-light .h2r-text-input,
+body.backdrop-light .h2ral-hex-input,
+body.backdrop-light .mx-pill-hex-input,
+body.backdrop-light .cc-word-inp,
+body.backdrop-light .cc-sample-inp,
+body.backdrop-light .cc-hex-inp,
+body.backdrop-light .gr-stop-hex {
+    color: #09090B;
+}
+
+body.backdrop-light .tool-tab-pill.active,
+body.backdrop-light .cv-mode-btn.active,
+body.backdrop-light .cv-chip-btn.active,
+body.backdrop-light .pg-gen-btn,
+body.backdrop-light .pg-pat-btn.active,
+body.backdrop-light .mx-seg-btn.active {
+    background: #09090B;
+    border-color: #09090B;
+    color: #FFFFFF;
+}
+
+body.backdrop-light .gr-type-seg {
+    padding: 4px;
+    background: #F4F4F5;
+    border-color: #E4E4E7;
+    gap: 4px;
+}
+
+body.backdrop-light .gr-type-btn {
+    height: 40px;
+    border-radius: 10px;
+    color: #52525B;
+}
+
+body.backdrop-light .gr-type-btn:hover {
+    color: #09090B;
+}
+
+body.backdrop-light .gr-type-btn.is-active {
+    background: #FFFFFF;
+    color: #09090B;
+    box-shadow: 0 1px 3px rgba(9, 9, 11, 0.08), 0 0 0 1px rgba(9, 9, 11, 0.04);
+}
+
+body.backdrop-light .gr-type-btn.is-active::after {
+    display: none;
+}
+
+body.backdrop-light .pg-pat-btn,
+body.backdrop-light .mx-seg-btn,
+body.backdrop-light .cv-mode-btn {
+    color: #52525B;
+}
+
+body.backdrop-light .pk-fmt-copy,
+body.backdrop-light .h2r-inline-copy,
+body.backdrop-light .ex-mini-copy {
+    color: #71717A;
+}
+
+body.backdrop-light .pk-fmt-copy:hover,
+body.backdrop-light .h2r-inline-copy:hover,
+body.backdrop-light .ex-mini-copy:hover {
+    color: #09090B;
+    background: #F4F4F5;
+}
+
+body.backdrop-light .pal-lib-footer {
+    background: #FFFFFF;
+    color: #09090B;
+}
+
+body.backdrop-light .pal-lib-tag {
+    background: #F4F4F5;
+    color: #52525B;
+}
+
+body.backdrop-light .h2r-code-pill,
+body.backdrop-light .pg-kbd {
+    background: #F4F4F5;
+    border-color: #E4E4E7;
+    color: #18181B;
+}
+
+/* Tool headings / generic dividers inside Light Mode */
+body.backdrop-light .pk-fmt-row,
+body.backdrop-light .ex-kv-row,
+body.backdrop-light .mx-kv-row,
+body.backdrop-light .ut-wcag-row {
+    border-color: #ECECF0;
+}
+
+/* Popover color picker in Light Mode (đồng bộ chuẩn studio sáng sạch) */
+body.backdrop-light .scp-popover {
+    background: #FFFFFF;
+    border: 1px solid #E4E4E7;
+    box-shadow:
+        0 24px 56px rgba(15, 23, 42, 0.16),
+        0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+body.backdrop-light .scp-title {
+    color: #09090B;
+}
+
+body.backdrop-light .scp-hex-badge {
+    background: #F4F4F5;
+    border: 1px solid #E4E4E7;
+    color: #09090B;
+}
+
+body.backdrop-light .scp-close,
+body.backdrop-light .scp-icon-btn {
+    background: #F4F4F5;
+    border: 1px solid #E4E4E7;
+    color: #27272A;
+}
+
+body.backdrop-light .scp-close:hover,
+body.backdrop-light .scp-icon-btn:hover {
+    background: #E4E4E7;
+    border-color: #D4D4D8;
+    color: #09090B;
+}
+
+body.backdrop-light .scp-sv {
+    border: none;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(9, 9, 11, 0.1);
+}
+
+body.backdrop-light .scp-preview-dot {
+    box-shadow: inset 0 0 0 1px rgba(9, 9, 11, 0.12);
+}
+
+body.backdrop-light .scp-fmt-tabs {
+    background: #F2F2F5;
+    border: 1px solid #E4E4E7;
+}
+
+body.backdrop-light .scp-fmt-tab {
+    color: #52525B;
+}
+
+body.backdrop-light .scp-fmt-tab:hover {
+    color: #09090B;
+}
+
+body.backdrop-light .scp-fmt-tab.active {
+    background: #FFFFFF;
+    color: #09090B;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1), 0 0 0 1px rgba(15, 23, 42, 0.04);
+}
+
+body.backdrop-light .scp-field {
+    background: transparent;
+    border: none;
+}
+
+body.backdrop-light .scp-field input {
+    background: #F6F6F8;
+    border: 1px solid #E4E4E7;
+    color: #09090B;
+}
+
+body.backdrop-light .scp-field input:focus {
+    background: #FFFFFF;
+    border-color: #09090B;
+    box-shadow: 0 0 0 2px rgba(9, 9, 11, 0.08);
+}
+
+body.backdrop-light .scp-field span {
+    color: #71717A;
+}
+
+body.backdrop-light .scp-swatches {
+    border-top: 1px solid #ECECF0;
+}
+
+body.backdrop-light .scp-swatch-dot {
+    border: 1.5px solid rgba(9, 9, 11, 0.1);
+}
+
+body.backdrop-light .scp-swatch-dot:hover {
+    border-color: #09090B;
+}
+
+/* =========================================================================
+   7.12 AUTOMATED CONTRAST AUDIT FIXES (TOÀN BỘ CHỮ & THẺ TỐI TRÊN LIGHT MODE)
+   ========================================================================= */
+
+/* Inherited text roots — ngăn #F4F4F5 tràn xuống text con trên nền trắng */
+body.backdrop-light .hs2-shell,
+body.backdrop-light .fh-shell,
+body.backdrop-light .fd-shell,
+body.backdrop-light .cd-root,
+body.backdrop-light .fs-shell,
+body.backdrop-light .tws-shell {
+    color: #09090B;
+}
+
+/* components.css & layout.css & modals.css */
+body.backdrop-light .brand-title {
+    color: #09090B;
+}
+
+body.backdrop-light .btn-soft {
+    background: #F4F4F5;
+    border-color: #E4E4E7;
+    color: #09090B;
+}
+
+body.backdrop-light .btn-soft:hover {
+    background: #E4E4E7;
+}
+
+body.backdrop-light .ch-r,
+body.backdrop-light .fs-ch-r {
+    color: #DC2626;
+}
+
+body.backdrop-light .ch-g,
+body.backdrop-light .fs-ch-g {
+    color: #15803D;
+}
+
+body.backdrop-light .ch-b,
+body.backdrop-light .fs-ch-b {
+    color: #1D4ED8;
+}
+
+body.backdrop-light .gamut-warn,
+body.backdrop-light .ut-wcag-grade.is-warn {
+    color: #B45309;
+    background: #FEF3C7;
+    border-color: #FCD34D;
+}
+
+body.backdrop-light .gamut-out {
+    color: #B91C1C;
+}
+
+body.backdrop-light .ut-wcag-grade.is-fail {
+    color: #B91C1C;
+    background: #FEE2E2;
+    border-color: #FCA5A5;
+}
+
+body.backdrop-light .nearest-ref-cat {
+    color: #52525B;
+}
+
+/* home.css */
+body.backdrop-light .hs2-deck-caption,
+body.backdrop-light .hs2-ctrl-lbl {
+    color: #52525B;
+}
+
+body.backdrop-light .hs2-ctrl-lbl strong {
+    color: #09090B;
+}
+
+body.backdrop-light .hs2-well {
+    border-color: rgba(9, 9, 11, 0.2);
+    box-shadow: 0 2px 6px rgba(9, 9, 11, 0.08);
+}
+
+body.backdrop-light .hs2-grad-preview,
+body.backdrop-light .hs2-mixer-preview {
+    box-shadow: inset 0 0 0 1px rgba(9, 9, 11, 0.07);
+}
+
+body.backdrop-light .hs2-eyebrow,
+body.backdrop-light .hs2-jump-meta,
+body.backdrop-light .hs2-cat-meta,
+body.backdrop-light .hs2-well-lbl {
+    color: #3F3F46;
+}
+
+body.backdrop-light .hs2-card-head-row h3,
+body.backdrop-light .hs2-guide-link,
+body.backdrop-light .hs2-footer strong {
+    color: #09090B;
+}
+
+body.backdrop-light .hs2-fav-btn.saved {
+    color: #E11D48;
+}
+
+/* Family Hub (.fh-*) & Family Detail (.fd-*) */
+body.backdrop-light .fh-breadcrumb,
+body.backdrop-light .fh-card-vi,
+body.backdrop-light .fh-specs-copy,
+body.backdrop-light .fh-spec-lbl,
+body.backdrop-light .fd-crumb-btn,
+body.backdrop-light .fd-subtitle,
+body.backdrop-light .fd-sec-sub,
+body.backdrop-light .fd-sec-count {
+    color: #52525B;
+}
+
+body.backdrop-light .fh-subtitle strong,
+body.backdrop-light .fh-card-counts strong,
+body.backdrop-light .fh-specs-copy strong,
+body.backdrop-light .fd-subtitle strong,
+body.backdrop-light .fs-subtitle strong,
+body.backdrop-light .ral-cmyk-cell strong,
+body.backdrop-light .pal-lib-footer strong,
+body.backdrop-light .ex-meta-label strong,
+body.backdrop-light .cd-acc-info strong,
+body.backdrop-light .cd-rec-note strong,
+body.backdrop-light .cd-about-p strong,
+body.backdrop-light .cd-psych-block strong {
+    color: #09090B;
+}
+
+body.backdrop-light .fh-subtitle code,
+body.backdrop-light .fh-specs-copy code,
+body.backdrop-light .cd-about-p code {
+    background: #F4F4F5;
+    border: 1px solid #D4D4D8;
+    color: #18181B;
+}
+
+body.backdrop-light .code-copy-box code {
+    color: #18181B;
+}
+
+body.backdrop-light .fh-open-lbl,
+body.backdrop-light .fh-specs-title,
+body.backdrop-light .fh-spec-val,
+body.backdrop-light .fd-title,
+body.backdrop-light .fd-sec-title,
+body.backdrop-light .fd-swatch-bot strong {
+    color: #09090B;
+}
+
+body.backdrop-light .fh-bit-group,
+body.backdrop-light .fh-mode-group,
+body.backdrop-light .fh-paper-group,
+body.backdrop-light .fh-specs-card,
+body.backdrop-light .fh-spec-tile,
+body.backdrop-light .fd-pill-btn,
+body.backdrop-light .fd-chip-btn,
+body.backdrop-light .fd-swatch-card,
+body.backdrop-light .fd-swatch-bot {
+    background: #FFFFFF;
+    border-color: #E4E4E7;
+    color: #09090B;
+}
+
+body.backdrop-light .fh-specs-card {
+    background: #F8F8FA;
+}
+
+body.backdrop-light .fh-specs-copy {
+    background: transparent;
+}
+
+/* Linear Full-Spectrum (.fs-*) */
+body.backdrop-light .fs-title,
+body.backdrop-light .fs-grid-title {
+    color: #09090B;
+}
+
+body.backdrop-light .fs-subtitle,
+body.backdrop-light .fs-ctrl-lbl,
+body.backdrop-light .fs-grid-sub {
+    color: #52525B;
+}
+
+body.backdrop-light .fs-total-badge,
+body.backdrop-light .fs-controls,
+body.backdrop-light .fs-num-inp,
+body.backdrop-light .fs-jump-inp,
+body.backdrop-light .fs-btn-dark {
+    background: #FFFFFF;
+    border-color: #E4E4E7;
+    color: #09090B;
+}
+
+body.backdrop-light .fs-controls {
+    background: #F8F8FA;
+}
+
+/* Tailwind Colors (.tws-*) — giữ .tws-hero tối rực sắc như mẫu */
+body.backdrop-light .tws-copy-lbl {
+    color: #3F3F46;
+}
+
+body.backdrop-light .tws-select-caret,
+body.backdrop-light .tws-fam-chev,
+body.backdrop-light .tws-tile-meta,
+body.backdrop-light .tws-modal-close {
+    color: #52525B;
+}
+
+body.backdrop-light .tws-drawer-head h3,
+body.backdrop-light .tws-fam-head,
+body.backdrop-light .tws-guide-grid h3,
+body.backdrop-light .tws-guide-link,
+body.backdrop-light .tws-modal-head h3 {
+    color: #09090B;
+}
+
+body.backdrop-light .tws-search-inp,
+body.backdrop-light .tws-copy-select,
+body.backdrop-light .tws-drawer,
+body.backdrop-light .tws-drawer-inp,
+body.backdrop-light .tws-match-card,
+body.backdrop-light .tws-modal-box {
+    background: #FFFFFF;
+    border-color: #E4E4E7;
+    color: #09090B;
+}
+
+body.backdrop-light .tws-guide-grid {
+    border-top-color: #E4E4E7;
+}
+
+body.backdrop-light .tws-guide-grid > div {
+    background: transparent;
+    border: none;
+}
+
+body.backdrop-light .tws-match-card code,
+body.backdrop-light .tws-code,
+body.backdrop-light .tws-modal-code {
+    background: #F4F4F5;
+    border-color: #E4E4E7;
+    color: #18181B;
+}
+
+/* Color Detail (.cd-*) */
+body.backdrop-light .cd-pop-menu {
+    background: #FFFFFF;
+    border-color: #E4E4E7;
+    color: #09090B;
+    box-shadow: 0 18px 42px rgba(9, 9, 11, 0.14);
+}
+
+body.backdrop-light .cd-pop-menu code,
+body.backdrop-light .cd-acc-info small,
+body.backdrop-light .cd-rec-note,
+body.backdrop-light .cd-tw-more {
+    color: #52525B;
+}
+
+body.backdrop-light .cd-ts-label,
+body.backdrop-light .cd-tw-lbl {
+    color: #3F3F46;
+}
+
+body.backdrop-light .cd-harm-meta strong,
+body.backdrop-light .cd-sub-h3,
+body.backdrop-light .cd-cb-card strong,
+body.backdrop-light .cd-pt-item strong,
+body.backdrop-light .cd-guide-link strong {
+    color: #09090B;
+}
+
+body.backdrop-light .cd-acc-card {
+    background: #F8F8FA;
+    border-color: #E4E4E7;
+    color: #09090B;
+}
+
+body.backdrop-light .cd-wheel-hole {
+    background: #FFFFFF;
+}
+
+/* Color Converter & hex-to-*.html (.cv-*, .h2r-*, .h2ral-*, .h2pt-*, .conv-*) */
+body.backdrop-light .cv-sub-link,
+body.backdrop-light .h2r-quick-link,
+body.backdrop-light .h2ral-shuffle-inline,
+body.backdrop-light .h2ral-explore-link,
+body.backdrop-light .h2ral-sample-meta-row,
+body.backdrop-light .h2ral-inspect-link,
+body.backdrop-light .h2pt-print-link,
+body.backdrop-light .oklch-tag {
+    color: #3F3F46;
+}
+
+body.backdrop-light .h2r-subtitle,
+body.backdrop-light .h2r-stat-item,
+body.backdrop-light .h2r-guide-sub,
+body.backdrop-light .h2r-formula-desc,
+body.backdrop-light .h2ral-series-chevron,
+body.backdrop-light .h2ral-best-meta,
+body.backdrop-light .h2ral-ext-arrow {
+    color: #52525B;
+}
+
+body.backdrop-light .cv-detail-head h3,
+body.backdrop-light .h2ral-sample-name,
+body.backdrop-light .h2ral-foot-chip {
+    color: #09090B;
+}
+
+body.backdrop-light .h2ral-foot-chip {
+    background: #F4F4F5;
+    border-color: #E4E4E7;
+}
+
+body.backdrop-light .cmyk-formula-note a {
+    color: #1D4ED8;
+}
+
+body.backdrop-light .h2ral-pill-btn.is-copied {
+    color: #15803D;
+    border-color: #86EFAC;
+    background: #F0FDF4;
+}
+
+body.backdrop-light .conv-bookmark-btn.is-saved {
+    background: #09090B;
+    border-color: #09090B;
+    color: #FFFFFF;
+}
+
+body.backdrop-light .cv-detail-panel,
+body.backdrop-light .cv-detail-close,
+body.backdrop-light .cv-copy-all-btn,
+body.backdrop-light .h2r-desk,
+body.backdrop-light .h2r-signal,
+body.backdrop-light .h2ral-split-stage,
+body.backdrop-light .h2ral-preview-btn {
+    background: #FFFFFF;
+    border-color: #E4E4E7;
+    color: #09090B;
+}
+
+/* Color Picker (.pk-*) */
+body.backdrop-light .pk-recent-pop-head,
+body.backdrop-light .pk-recent-sub,
+body.backdrop-light .pk-fmt-label,
+body.backdrop-light .pk-footer-note {
+    color: #52525B;
+}
+
+body.backdrop-light .pk-pop-item {
+    color: #18181B;
+}
+
+body.backdrop-light .pk-pop-item:hover {
+    background: #F4F4F5;
+}
+
+body.backdrop-light .pk-recent-slot.is-empty {
+    background: #F4F4F5;
+    border-color: #D4D4D8;
+}
+
+/* Image Extractor (.ex-*) */
+body.backdrop-light .ex-subtitle,
+body.backdrop-light .ex-kv-label,
+body.backdrop-light .ex-ref-system,
+body.backdrop-light .ex-mini-link {
+    color: #52525B;
+}
+
+body.backdrop-light .ex-stage,
+body.backdrop-light .dropzone,
+body.backdrop-light .extracted-swatch-row,
+body.backdrop-light .grad-stop-row {
+    background: #F8F8FA;
+    border-color: #E4E4E7;
+    color: #09090B;
+}
+
+body.backdrop-light .dropzone-icon,
+body.backdrop-light .extracted-pct {
+    background: #FFFFFF;
+    border-color: #E4E4E7;
+    color: #3F3F46;
+}
+
+/* Gradient Studio (.gr-*) */
+body.backdrop-light .gr-preview-card {
+    border: none;
+    box-shadow: 0 16px 40px rgba(9, 9, 11, 0.12);
+}
+
+body.backdrop-light .gr-field-label,
+body.backdrop-light .gr-angle-val,
+body.backdrop-light .gr-compare-toggle,
+body.backdrop-light .gr-link-action,
+body.backdrop-light .gr-open-pal-link,
+body.backdrop-light .gr-preset-card,
+body.backdrop-light .gr-preset-name,
+body.backdrop-light .gr-guide-tagline {
+    color: #27272A;
+}
+
+body.backdrop-light .gr-select-caret,
+body.backdrop-light .gr-stop-pct,
+body.backdrop-light .gr-exp-tab,
+body.backdrop-light .gr-guide-hero-copy,
+body.backdrop-light .gr-guide-mini-copy {
+    color: #52525B;
+}
+
+body.backdrop-light .gr-exp-tab:hover {
+    color: #09090B;
+}
+
+body.backdrop-light .gr-exp-tab.is-active {
+    background: #09090B;
+    color: #FFFFFF;
+}
+
+body.backdrop-light .gr-section-title,
+body.backdrop-light .gr-guide-hero-title,
+body.backdrop-light .gr-guide-mini-title {
+    color: #09090B;
+}
+
+body.backdrop-light .gr-range {
+    background: linear-gradient(
+        to right,
+        #09090B 0%,
+        #09090B var(--pct, 0%),
+        #E4E4E7 var(--pct, 0%),
+        #E4E4E7 100%
+    );
+}
+
+body.backdrop-light .gr-range::-webkit-slider-thumb {
+    background: #09090B;
+    border-color: #FFFFFF;
+    box-shadow: 0 1px 4px rgba(9, 9, 11, 0.28);
+}
+
+body.backdrop-light .gr-range::-moz-range-thumb {
+    background: #09090B;
+    border-color: #FFFFFF;
+    box-shadow: 0 1px 4px rgba(9, 9, 11, 0.28);
+}
+
+body.backdrop-light .gr-blend-select,
+body.backdrop-light .gr-dir-btn,
+body.backdrop-light .gr-add-btn,
+body.backdrop-light .gr-export-tabs,
+body.backdrop-light .gr-code-block,
+body.backdrop-light .gr-guide-hero-card,
+body.backdrop-light .gr-guide-mini-card {
+    background: #FFFFFF;
+    border-color: #E4E4E7;
+    color: #09090B;
+}
+
+body.backdrop-light .gr-dir-btn.is-active {
+    background: #09090B;
+    border-color: #09090B;
+    color: #FFFFFF;
+}
+
+body.backdrop-light .gr-preset-swatch {
+    border: none;
+    box-shadow: 0 4px 14px rgba(9, 9, 11, 0.08);
+}
+
+body.backdrop-light .gr-preset-card:hover .gr-preset-swatch {
+    box-shadow: 0 10px 24px rgba(9, 9, 11, 0.14);
+}
+
+body.backdrop-light .gr-preset-card.is-active .gr-preset-swatch {
+    box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #09090B;
+}
+
+body.backdrop-light .gr-code-block,
+body.backdrop-light .gr-export-tabs {
+    background: #F4F4F5;
+}
+
+body.backdrop-light .gr-inline-code {
+    background: #ECECF0;
+    color: #09090B;
+}
+
+/* Contrast Checker (.cc-*) */
+body.backdrop-light .cc-select-caret,
+body.backdrop-light .cc-score-kicker,
+body.backdrop-light .cc-badge-sub,
+body.backdrop-light .cc-fmt-btn {
+    color: #52525B;
+}
+
+body.backdrop-light .cc-slider-lbl,
+body.backdrop-light .cc-field-lbl,
+body.backdrop-light .cc-swap-btn,
+body.backdrop-light .cc-apca-verdict,
+body.backdrop-light .cc-footer-note p {
+    color: #3F3F46;
+}
+
+body.backdrop-light .cc-big-score,
+body.backdrop-light .cc-check-item strong,
+body.backdrop-light .cc-copy-ghost,
+body.backdrop-light .cc-outline-pill,
+body.backdrop-light .cc-scale-title,
+body.backdrop-light .cc-badge-title {
+    color: #09090B;
+}
+
+body.backdrop-light .cc-font-select,
+body.backdrop-light .cc-fix-btn,
+body.backdrop-light .cc-reset-btn,
+body.backdrop-light .cc-fmt-toggle,
+body.backdrop-light .cc-bprev-left,
+body.backdrop-light .cc-code-box {
+    background: #FFFFFF;
+    border-color: #E4E4E7;
+    color: #09090B;
+}
+
+body.backdrop-light .cc-code-box,
+body.backdrop-light .cc-fmt-toggle {
+    background: #F4F4F5;
+}
+
+/* Palette Generator (.pg-*) */
+body.backdrop-light .pg-step-btn,
+body.backdrop-light .pg-menu-item {
+    color: #18181B;
+}
+
+body.backdrop-light .pg-menu-item:hover {
+    background: #F4F4F5;
+}
+
+body.backdrop-light .pg-step-val,
+body.backdrop-light .pg-modal-head h3 {
+    color: #09090B;
+}
+
+body.backdrop-light .pg-saved-link,
+body.backdrop-light .pg-rv-label,
+body.backdrop-light .pg-saved-empty {
+    color: #52525B;
+}
+
+body.backdrop-light .pg-rv-chip,
+body.backdrop-light .pg-modal-close,
+body.backdrop-light .pg-saved-row,
+body.backdrop-light .pg-saved-act {
+    background: #FFFFFF;
+    border-color: #E4E4E7;
+    color: #09090B;
+}
+
+/* Color Mixer (.mx-*) */
+body.backdrop-light .mx-space-desc,
+body.backdrop-light .mx-kv-label,
+body.backdrop-light .mx-steps-label {
+    color: #52525B;
+}
+
+body.backdrop-light .mx-explore-link {
+    color: #09090B;
+}
+
+/* UI Theme Studio (.ut-*) — giữ nút trên nền .ut-showcase đậm màu */
+body.backdrop-light .ut-studio-title,
+body.backdrop-light .ut-brand-hex,
+body.backdrop-light .ut-section-title,
+body.backdrop-light .ut-tok-name,
+body.backdrop-light .ut-readme-top,
+body.backdrop-light .ut-wcag-name,
+body.backdrop-light .ut-wcag-ratio,
+body.backdrop-light .ut-export-title {
+    color: #09090B;
+}
+
+body.backdrop-light .ut-studio-sub,
+body.backdrop-light .ut-seg-btn,
+body.backdrop-light .ut-tok-hex,
+body.backdrop-light .ut-export-sub,
+body.backdrop-light .ut-readme-code {
+    color: #52525B;
+}
+
+body.backdrop-light .ut-seg-btn:hover {
+    color: #09090B;
+}
+
+body.backdrop-light .ut-seg-btn.is-active {
+    background: #09090B;
+    color: #FFFFFF;
+    box-shadow: 0 1px 3px rgba(9, 9, 11, 0.16);
+}
+
+body.backdrop-light .ut-tok-box,
+body.backdrop-light .ut-readme-dots {
+    border-color: rgba(9, 9, 11, 0.12);
+}
+
+body.backdrop-light .ut-ctrl-label,
+body.backdrop-light .ut-wcag-sub,
+body.backdrop-light .ut-exp-pill,
+body.backdrop-light .ut-footer-note p {
+    color: #3F3F46;
+}
+
+body.backdrop-light .ut-wcag-grade.is-pass {
+    color: #166534;
+    background: #DCFCE7;
+    border-color: #BBF7D0;
+}
+
+body.backdrop-light .ut-brand-pill,
+body.backdrop-light .ut-seg-2,
+body.backdrop-light .ut-seg-5,
+body.backdrop-light .ut-tokens-card,
+body.backdrop-light .ut-tok-card,
+body.backdrop-light .ut-export-card,
+body.backdrop-light .ut-dl-btn,
+body.backdrop-light .ut-code-box,
+body.backdrop-light .ut-readme-bar {
+    background: #FFFFFF;
+    border-color: #E4E4E7;
+    color: #09090B;
+}
+
+body.backdrop-light .ut-seg-2,
+body.backdrop-light .ut-seg-5,
+body.backdrop-light .ut-code-box,
+body.backdrop-light .ut-readme-bar {
+    background: #F4F4F5;
+}
+
+/* Popover Color Picker & RAL/PT extras */
+body.backdrop-light .scp-title,
+body.backdrop-light .ral-list-code,
+body.backdrop-light .ral-list-rgb {
+    color: #52525B;
+}
+
+body.backdrop-light .ral-matcher-meta strong {
+    color: #09090B;
+}
+
+body.backdrop-light .ptd-link-mt {
+    color: #09090B;
+}
+
+body.backdrop-light .is-light-bg .ral-detail-copy-pill {
+    background: #09090B;
+    color: #FFFFFF;
+    border-color: #09090B;
+}
+
+body.backdrop-light .is-dark-bg .ral-detail-copy-pill {
+    background: #FFFFFF;
+    color: #09090B;
+    border-color: #FFFFFF;
+}
+
+body.backdrop-light .is-light-bg .ptd-btn-solid {
+    background: #09090B;
+    color: #FFFFFF;
+    border-color: #09090B;
+}
+
+body.backdrop-light .is-dark-bg .ptd-btn-solid {
+    background: #FFFFFF;
+    color: #09090B;
+    border-color: #FFFFFF;
+}
+
+body.backdrop-light .cv-sub-link:hover,
+body.backdrop-light .h2r-quick-link:hover,
+body.backdrop-light .gr-link-action:hover,
+body.backdrop-light .gr-open-pal-link:hover,
+body.backdrop-light .h2ral-explore-link:hover,
+body.backdrop-light .h2pt-print-link:hover {
+    color: #09090B;
+}
+
+body.backdrop-light .tws-hero .tws-title,
+body.backdrop-light .tws-hero .tws-subtitle,
+body.backdrop-light .tws-hero .tws-jump-meta {
+    color: #FFFFFF;
+}
+
+body.backdrop-light .tws-hero .tws-subtitle {
+    color: #D4D4D8;
+}
+
+body.backdrop-light .tws-hero .tws-jump-meta {
+    color: #E4E4E7;
+}
+
+/* Tailwind Color Detail (tailwind-color.html) Light Mode */
+body.backdrop-light .twd-hero-swatch {
+    border-color: rgba(9, 9, 11, 0.08);
+    box-shadow: 0 18px 42px rgba(9, 9, 11, 0.1);
+}
+
+body.backdrop-light .twd-card {
+    background: #FFFFFF;
+    border-color: #E4E4E7;
+}
+
+body.backdrop-light .twd-sec-title,
+body.backdrop-light .twd-card-title,
+body.backdrop-light .twd-val-mono,
+body.backdrop-light .twd-contrast-meta strong,
+body.backdrop-light .twd-contrast-ratio,
+body.backdrop-light .twd-match-info strong,
+body.backdrop-light .twd-sim-meta b,
+body.backdrop-light .twd-scale-step.is-active .twd-scale-hex {
+    color: #09090B;
+}
+
+body.backdrop-light .twd-sec-sub,
+body.backdrop-light .twd-card-sub,
+body.backdrop-light .twd-val-key,
+body.backdrop-light .twd-scale-hex,
+body.backdrop-light .twd-contrast-meta span,
+body.backdrop-light .twd-match-info small,
+body.backdrop-light .twd-match-hex,
+body.backdrop-light .twd-sim-meta code {
+    color: #71717A;
+}
+
+body.backdrop-light .twd-text-link {
+    color: #3F3F46;
+}
+
+body.backdrop-light .twd-text-link:hover {
+    color: #09090B;
+}
+
+body.backdrop-light .twd-scale-box,
+body.backdrop-light .twd-sim-box {
+    border-color: rgba(9, 9, 11, 0.08);
+}
+
+body.backdrop-light .twd-scale-step.is-active .twd-scale-box {
+    box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #09090B, 0 10px 24px rgba(9, 9, 11, 0.16);
+}
+
+body.backdrop-light .twd-val-row {
+    border-bottom-color: #ECECF0;
+}
+
+body.backdrop-light .twd-val-row:hover {
+    background: #F6F6F8;
+}
+
+body.backdrop-light .twd-copy-chip,
+body.backdrop-light .twd-contrast-row,
+body.backdrop-light .twd-match-row {
+    background: #FAFAFB;
+    border-color: #E4E4E7;
+    color: #09090B;
+}
+
+body.backdrop-light .twd-copy-chip:hover,
+body.backdrop-light .twd-match-row:hover {
+    background: #F1F1F5;
+    border-color: #D4D4D8;
+}
+
+body.backdrop-light .twd-tabs {
+    background: #F4F4F5;
+    border-color: #E4E4E7;
+}
+
+body.backdrop-light .twd-tab {
+    color: #52525B;
+}
+
+body.backdrop-light .twd-tab.active {
+    background: #09090B;
+    color: #FFFFFF;
+}
+
+body.backdrop-light .twd-code-block {
+    background: #F6F6F8;
+    border-color: #E4E4E7;
+    color: #18181B;
+}
+
+body.backdrop-light .twd-match-split {
+    border-color: rgba(9, 9, 11, 0.12);
+}
+
+body.backdrop-light .twd-wcag-pill.is-aaa { background: #DCFCE7; color: #166534; }
+body.backdrop-light .twd-wcag-pill.is-aa { background: #DBEAFE; color: #1E40AF; }
+body.backdrop-light .twd-wcag-pill.is-large { background: #FEF3C7; color: #92400E; }
+body.backdrop-light .twd-wcag-pill.is-fail { background: #FEE2E2; color: #991B1B; }

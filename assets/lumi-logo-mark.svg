@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="LUMI COLORS">
+  <defs>
+    <!-- Card 1: Vertical Cyan -> Royal Blue -> Deep Indigo -->
+    <linearGradient id="swatch-vert-grad" gradientUnits="userSpaceOnUse" x1="389.5" y1="279" x2="389.5" y2="604">
+      <stop offset="0%" stop-color="#09eaec" />
+      <stop offset="40%" stop-color="#22aaf2" />
+      <stop offset="76%" stop-color="#4075f5" />
+      <stop offset="100%" stop-color="#5b5fda" />
+    </linearGradient>
+
+    <!-- Card 2: Tilted 45° Violet -> Vivid Magenta -->
+    <linearGradient id="swatch-mid-grad" gradientUnits="userSpaceOnUse" x1="389.5" y1="604" x2="389.5" y2="279">
+      <stop offset="0%" stop-color="#6b28f0" />
+      <stop offset="35%" stop-color="#8a29f6" />
+      <stop offset="70%" stop-color="#bc2ee6" />
+      <stop offset="100%" stop-color="#ed3dd4" />
+    </linearGradient>
+
+    <!-- Card 3: Horizontal Coral -> Golden Yellow -> Mint Emerald -->
+    <linearGradient id="swatch-horiz-grad" gradientUnits="userSpaceOnUse" x1="363" y1="577" x2="688" y2="577">
+      <stop offset="0%" stop-color="#f26d7c" />
+      <stop offset="28%" stop-color="#fe9d66" />
+      <stop offset="50%" stop-color="#ffcb5b" />
+      <stop offset="75%" stop-color="#8fc974" />
+      <stop offset="100%" stop-color="#1cc792" />
+    </linearGradient>
+
+    <mask id="swatch-mask-vert" maskUnits="userSpaceOnUse" x="300" y="240" width="420" height="420">
+      <rect x="300" y="240" width="420" height="420" fill="#FFFFFF" />
+      <rect x="335" y="279" width="109" height="302" rx="18" ry="18"
+            transform="rotate(45 392 577)"
+            fill="#000000" stroke="#000000" stroke-width="12" stroke-linejoin="round" />
+      <rect x="363" y="523" width="325" height="109" rx="18" ry="18"
+            fill="#000000" stroke="#000000" stroke-width="12" stroke-linejoin="round" />
+    </mask>
+    <mask id="swatch-mask-diag" maskUnits="userSpaceOnUse" x="300" y="240" width="420" height="420">
+      <rect x="300" y="240" width="420" height="420" fill="#FFFFFF" />
+      <rect x="363" y="523" width="325" height="109" rx="18" ry="18"
+            fill="#000000" stroke="#000000" stroke-width="12" stroke-linejoin="round" />
+    </mask>
+    <mask id="swatch-mask-horiz" maskUnits="userSpaceOnUse" x="300" y="240" width="420" height="420">
+      <rect x="300" y="240" width="420" height="420" fill="#FFFFFF" />
+      <circle cx="391.7" cy="577.2" r="12.5" fill="#000000" />
+    </mask>
+  </defs>
+  <g transform="translate(23.5, 23.5) translate(-335, -279)">
+    <g id="swatch-icon" shape-rendering="geometricPrecision">
+      <!-- 1. Vertical swatch card (cyan -> blue) -->
+      <rect id="card-vertical" x="335" y="279" width="109" height="325" rx="18" ry="18"
+            fill="url(#swatch-vert-grad)" mask="url(#swatch-mask-vert)" />
+      <!-- 2. Tilted 45° swatch card (violet -> magenta), masked in parent coordinate space -->
+      <g mask="url(#swatch-mask-diag)">
+        <rect id="card-diagonal" x="335" y="279" width="109" height="302" rx="18" ry="18"
+              transform="rotate(45 392 577)"
+              fill="url(#swatch-mid-grad)" />
+      </g>
+      <!-- 3. Horizontal swatch card (coral -> yellow -> emerald) -->
+      <rect id="card-horizontal" x="363" y="523" width="325" height="109" rx="18" ry="18"
+            fill="url(#swatch-horiz-grad)" mask="url(#swatch-mask-horiz)" />
+      <!-- 4. Rivet eyelet pin -->
+      <circle id="eyelet-pin" cx="391.7" cy="577.2" r="6.2" fill="#6b28f0" />
+    </g>
+  </g>
+</svg>

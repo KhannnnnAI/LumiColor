@@ -1,0 +1,32 @@
+# Hệ điều hành & trình soạn thảo
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Log & file tạm
+*.log
+*.tmp
+
+# Dữ liệu nguồn & file nặng không được tham chiếu trong code
+assets/paint/Dulux/*.pdf
+assets/paint/Dulux/f4201c8c-d233-4036-bb1b-20c2156c185c.webp
+assets/paint/Dulux/paint-hero.jpg
+assets/img/Gemini_Generated_Image_*.png
+
+# Bản sao .docx ở thư mục gốc (bản dùng cho link tải nằm trong assets/paint/Dulux/)
+/Tong_Hop_Bang_Mau_*.docx
+
+# Thư viện/tư liệu tham khảo rời không tham chiếu
+/pantone-colors-master/
+/pantone-colors-master.zip
+/PATONE.TXT
+
+# Prototype & SVG rời chưa dùng trên web chính
+/bridge_12_bit_b_ng_m_u_color_bridge_12_bit.html
+/lumi_colors_trang_ch_studio.html
+/lumi_colors_logo (2).svg
+/lumi_colors_swatch_logo.svg
