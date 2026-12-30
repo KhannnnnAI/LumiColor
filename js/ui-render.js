@@ -73,6 +73,7 @@
         const isFamily = state.mode === 'family';
         const isFamilyHub = isFamily && state.familyView !== 'detail';
         const isGraphic = state.mode === 'graphic' || (isPtTool && ptSrc !== 'standard');
+        const isStandard = state.mode === 'standard' || (isPtTool && ptSrc === 'standard');
         const isPaint = isTool && state.activeTool === 'paint';
         const isLinear = state.mode === 'linear';
 
