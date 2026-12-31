@@ -634,11 +634,7 @@
 
         const isStandaloneRalDetail = Boolean(document.body && document.body.dataset && document.body.dataset.pageRalDetail === '1');
 
-        const openDetailByNum = (num) => {
-            if (!isStandaloneRalDetail) {
-                goToRalPage(num);
-                return;
-            }
+        const showRalDetail = (num) => {
             const cleanNum = String(num || '3020').replace(/^ral\s*/i, '').trim();
             toolState.ralDetailNum = cleanNum;
             toolState.ralSceneLight = 0;
@@ -657,9 +653,17 @@
             global.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
+        const openDetailByNum = (num) => {
+            if (!isStandaloneRalDetail) {
+                goToRalPage(num);
+                return;
+            }
+            showRalDetail(num);
+        };
+
         // Nếu đang xem trang chi tiết của 1 mã RAL cụ thể
         if (toolState.ralDetailNum) {
-            openDetailByNum(toolState.ralDetailNum);
+            showRalDetail(toolState.ralDetailNum);
             return;
         }
 

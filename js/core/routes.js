@@ -144,6 +144,14 @@
         return appendQueryParams('standards.html?tab=tailwind', { token: clean });
     }
 
+    function getUrlForPaintColor(brandId, paintId, roomId) {
+        const params = {};
+        if (brandId) params.brand = String(brandId).toLowerCase();
+        if (paintId) params.paint = String(paintId);
+        if (roomId) params.room = String(roomId);
+        return appendQueryParams('paint.html', params);
+    }
+
     function normalizeHex6(raw) {
         const clean = String(raw || '').trim().replace(/^#/, '');
         if (/^[0-9a-fA-F]{3}$/.test(clean)) {
@@ -251,6 +259,7 @@
         getUrlForPtColor,
         getUrlForRalColor,
         getUrlForTailwindColor,
+        getUrlForPaintColor,
         getUrlForColorDetail,
         openColorDetail,
         isSamePage,

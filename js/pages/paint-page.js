@@ -415,8 +415,8 @@
 
     function getContrastInk(hex) {
         const rgb = App.ColorMath.hexToRgb8(hex) || { r: 255, g: 255, b: 255 };
-        const lum = App.ColorMath.getRelativeLuminance(rgb.r, rgb.g, rgb.b);
-        return lum > 0.38 ? '#141416' : '#FFFFFF';
+        const lum = App.ColorMath.getRelativeLuminance(rgb.r / 255, rgb.g / 255, rgb.b / 255);
+        return lum > 0.36 ? '#141416' : '#FFFFFF';
     }
 
     function copyWithToast(text, label, btnEl) {
@@ -451,6 +451,603 @@
             paper,
             bits
         );
+    }
+
+    function getPaintDetailUrl(brandId, paintId, roomId) {
+        if (App.Routes && App.Routes.getUrlForPaintColor) {
+            return App.Routes.getUrlForPaintColor(brandId, paintId, roomId);
+        }
+        const qs = new URLSearchParams({ brand: brandId, paint: paintId });
+        if (roomId) qs.set('room', roomId);
+        return `paint.html?${qs.toString()}`;
+    }
+
+    function rgbToHslQuick(r8, g8, b8) {
+        const r = r8 / 255, g = g8 / 255, b = b8 / 255;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        const l = (max + min) / 2;
+        const d = max - min;
+        let h = 0, s = 0;
+        if (d > 0) {
+            s = d / (l > 0.5 ? 2 - max - min : max + min);
+            if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+            else if (max === g) h = ((b - r) / d + 2) * 60;
+            else h = ((r - g) / d + 4) * 60;
+        }
+        return { h: Math.round(h), s: Math.round(s * 100), l: Math.round(l * 100) };
+    }
+
+    function getLrvProfile(lrv) {
+        const v = Number(lrv) || 0;
+        if (v >= 82) {
+            return {
+                label: 'Bright & Reflective White',
+                desc: 'Maximizes natural daylight and makes compact rooms feel open, crisp, and effortlessly airy across walls and ceilings.'
+            };
+        }
+        if (v >= 62) {
+            return {
+                label: 'Light & Airy',
+                desc: 'Reflects abundant light while showing subtle pigment depth and clear contrast against crisp white trim.'
+            };
+        }
+        if (v >= 40) {
+            return {
+                label: 'Balanced Mid-Tone',
+                desc: 'Holds rich character in both morning and evening lighting without overwhelming furniture, wood tones, or natural textiles.'
+            };
+        }
+        if (v >= 20) {
+            return {
+                label: 'Rich & Grounded',
+                desc: 'Absorbs glare to create a calm, cocooning atmosphere—pair with warm accent lighting and lighter trim for balanced depth.'
+            };
+        }
+        return {
+            label: 'Deep & Dramatic',
+            desc: 'Delivers high visual impact and crisp contrast against bright woodwork, brass hardware, and abundant natural light.'
+        };
+    }
+
+    function getUndertoneLabel(paint) {
+        const hsl = rgbToHslQuick(paint.r8, paint.g8, paint.b8);
+        const h = hsl.h, s = hsl.s, l = hsl.l;
+        if (s <= 6) return l > 82 ? 'Crisp balanced neutral white' : (l < 25 ? 'Pure deep charcoal neutral' : 'True neutral gray');
+        if (s <= 18) {
+            if (h >= 20 && h <= 65) return 'Warm greige with soft taupe undertone';
+            if (h > 65 && h <= 165) return 'Muted sage-gray with calm mineral undertone';
+            if (h > 165 && h <= 265) return 'Cool slate-gray with subtle blue undertone';
+            return 'Soft stone gray with gentle rosy undertone';
+        }
+        if (h < 18 || h >= 340) return l > 75 ? 'Soft blush-warm undertone' : 'Warm crimson & terracotta undertone';
+        if (h < 45) return l > 75 ? 'Warm cream & peach undertone' : 'Rich ochre & amber undertone';
+        if (h < 72) return l > 75 ? 'Luminous butter-warm undertone' : 'Warm golden-olive undertone';
+        if (h < 160) return l > 75 ? 'Airy celadon & mint undertone' : 'Organic botanical green undertone';
+        if (h < 200) return 'Refreshing coastal teal undertone';
+        if (h < 250) return l > 75 ? 'Light icy-blue undertone' : 'Classic cool blue undertone';
+        return 'Soft violet & muted plum undertone';
+    }
+
+    function getBestRooms(paint) {
+        const lrv = Number(paint.lrv) || 50;
+        const fam = paint.family || '';
+        if (fam === 'white' || fam === 'offwhite' || lrv >= 78) return 'Open Concept, Living Room, Hallways, Ceilings';
+        if (fam === 'grey' || fam === 'beige' || fam === 'taupe') return 'Living Room, Dining Room, Home Office, Trim';
+        if (fam === 'green' || fam === 'teal' || fam === 'blue' || fam === 'uv') return 'Bedroom, Bathroom, Study, Accent Wall';
+        if (fam === 'brown' || fam === 'orange' || fam === 'coral') return 'Dining Room, Entryway, Kitchen Islands, Library';
+        if (fam === 'yellow' || fam === 'lime') return 'Kitchen, Breakfast Nook, Sunroom, Studio';
+        if (fam === 'pink' || fam === 'mauve' || fam === 'violet') return 'Bedroom, Dressing Room, Lounge, Boutique';
+        if (lrv < 25) return 'Study, Feature Wall, Front Door, Cabinetry';
+        return 'Living Room, Bedroom, Dining Room';
+    }
+
+    function okDistBetween(a, b) {
+        const oa = App.ColorMath.srgbToOklch(a.r8 / 255, a.g8 / 255, a.b8 / 255);
+        const ob = App.ColorMath.srgbToOklch(b.r8 / 255, b.g8 / 255, b.b8 / 255);
+        const rA = (oa.H * Math.PI) / 180, rB = (ob.H * Math.PI) / 180;
+        return Math.hypot(
+            oa.L - ob.L,
+            oa.C * Math.cos(rA) - ob.C * Math.cos(rB),
+            oa.C * Math.sin(rA) - ob.C * Math.sin(rB)
+        );
+    }
+
+    function getCoordinatingTrim(brand, paint) {
+        const candidates = brand.paints
+            .filter((p) => p.id !== paint.id && Number(p.lrv) >= 82)
+            .map((p) => ({ p, d: okDistBetween(paint, p) + Math.abs(92 - Number(p.lrv || 85)) * 0.002 }))
+            .sort((a, b) => a.d - b.d);
+        if (candidates.length >= 2) return [candidates[0].p, candidates[1].p];
+        return brand.paints
+            .filter((p) => p.id !== paint.id)
+            .sort((a, b) => Number(b.lrv || 0) - Number(a.lrv || 0))
+            .slice(0, 2);
+    }
+
+    function getCrossBrandDupes(paint, activeBrand, allBrands) {
+        return allBrands
+            .filter((b) => b.id !== activeBrand.id)
+            .map((b) => {
+                const top = b.findNearest(paint.r8, paint.g8, paint.b8, 1);
+                if (!top || !top.length) return null;
+                const m = top[0];
+                return {
+                    brand: b,
+                    item: m.item,
+                    de: m.okDist * 100,
+                    lrvDiff: Math.round((Number(m.item.lrv) || 0) - (Number(paint.lrv) || 0))
+                };
+            })
+            .filter(Boolean)
+            .sort((a, b) => a.de - b.de)
+            .slice(0, 4);
+    }
+
+    function findNearestSystemMatches(paint) {
+        const { hexToRgb8, srgbToOklch } = App.ColorMath;
+        const tOk = srgbToOklch(paint.r8 / 255, paint.g8 / 255, paint.b8 / 255);
+        const ta = tOk.C * Math.cos((tOk.H * Math.PI) / 180);
+        const tb = tOk.C * Math.sin((tOk.H * Math.PI) / 180);
+        const distHex = (hex) => {
+            const rgb = hexToRgb8(hex);
+            if (!rgb) return 999;
+            const o = srgbToOklch(rgb.r / 255, rgb.g / 255, rgb.b / 255);
+            return Math.hypot(
+                tOk.L - o.L,
+                ta - o.C * Math.cos((o.H * Math.PI) / 180),
+                tb - o.C * Math.sin((o.H * Math.PI) / 180)
+            ) * 100;
+        };
+
+        let ral = null;
+        if (App.RalTailwind && Array.isArray(App.RalTailwind.RAL_ITEMS)) {
+            let bestD = Infinity;
+            for (const it of App.RalTailwind.RAL_ITEMS) {
+                const d = distHex(it.hex);
+                if (d < bestD) { bestD = d; ral = { item: it, de: d }; }
+            }
+        }
+
+        let tw = null;
+        if (App.RalTailwind && Array.isArray(App.RalTailwind.TAILWIND_FLAT)) {
+            let bestD = Infinity;
+            for (const it of App.RalTailwind.TAILWIND_FLAT) {
+                const d = distHex(it.hex);
+                if (d < bestD) { bestD = d; tw = { item: it, de: d }; }
+            }
+        }
+
+        let pt = null;
+        const ptPools = [
+            ...(App.GraphicPalette ? App.GraphicPalette.getFiltered('all').map((it) => ({ it, source: 'graphic' })) : []),
+            ...(App.StandardPalette ? App.StandardPalette.getFiltered('all').map((it) => ({ it, source: 'standard' })) : [])
+        ];
+        if (ptPools.length) {
+            let bestD = Infinity;
+            for (const entry of ptPools) {
+                const it = entry.it;
+                const o = srgbToOklch(it.r12 / 4095, it.g12 / 4095, it.b12 / 4095);
+                const d = Math.hypot(
+                    tOk.L - o.L,
+                    ta - o.C * Math.cos((o.H * Math.PI) / 180),
+                    tb - o.C * Math.sin((o.H * Math.PI) / 180)
+                ) * 100;
+                if (d < bestD) {
+                    const hex = App.ColorMath.rgb8ToHex(Math.round((it.r12 * 255) / 4095), Math.round((it.g12 * 255) / 4095), Math.round((it.b12 * 255) / 4095));
+                    bestD = d;
+                    pt = { code: it.code, source: entry.source, hex, de: d };
+                }
+            }
+        }
+
+        return { ral, pt, tw };
+    }
+
+    function renderPaintDetailPage(mount, brand, paint, allBrands, initialRoom) {
+        const { rgb8ToCmyk, srgbToOklch, getRelativeLuminance, calcContrastRatio } = App.ColorMath;
+        const ICON_EXPAND = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>`;
+        const ICON_BACK = `<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg>`;
+
+        let activeRoom = initialRoom || ROOM_SCENES[1] || ROOM_SCENES[0];
+        const lrvVal = Math.min(100, Math.max(0, Number(paint.lrv) || 0));
+        const lrvInfo = getLrvProfile(lrvVal);
+        const undertone = getUndertoneLabel(paint);
+        const bestRooms = getBestRooms(paint);
+        const trimPaints = getCoordinatingTrim(brand, paint);
+        const crossDupes = getCrossBrandDupes(paint, brand, allBrands);
+        const sysMatches = findNearestSystemMatches(paint);
+        const similar = brand.findNearest(paint.r8, paint.g8, paint.b8, 8)
+            .filter((m) => m.item.id !== paint.id)
+            .slice(0, 6);
+
+        const cmyk = rgb8ToCmyk(paint.r8, paint.g8, paint.b8);
+        const ok = srgbToOklch(paint.r8 / 255, paint.g8 / 255, paint.b8 / 255);
+        const hsl = rgbToHslQuick(paint.r8, paint.g8, paint.b8);
+        const lum = getRelativeLuminance(paint.r8 / 255, paint.g8 / 255, paint.b8 / 255);
+        const ratioWhite = calcContrastRatio(lum, 1.0);
+        const ratioBlack = calcContrastRatio(lum, 0.0);
+        const wcagGrade = (r) => (r >= 7 ? 'AAA' : r >= 4.5 ? 'AA' : r >= 3 ? 'AA Large' : 'Fail');
+        const isDarkWall = lum < 0.24;
+
+        const bridgeItem = makeBridgeItem(paint);
+        const exploreUrl = App.Routes && App.Routes.getUrlForColorDetail
+            ? App.Routes.getUrlForColorDetail(bridgeItem, { name: `${paint.name} (${paint.code})`, forceColorPage: true })
+            : `color.html?hex=${paint.hex.replace('#', '')}&name=${encodeURIComponent(paint.name)}`;
+        const matcherUrl = `converter.html?type=hex-to-paint&hex=${paint.hex.replace('#', '')}`;
+        const backUrl = `paint.html?brand=${encodeURIComponent(brand.id)}`;
+        const bestTextHex = ratioWhite >= ratioBlack ? 'FFFFFF' : '09090B';
+        const contrastUrl = `tools.html?tool=contrast&fg=${bestTextHex}&bg=${paint.hex.replace('#', '')}`;
+
+        document.title = `${paint.name} (${brand.name} ${paint.code}) — Paint Details — LUMI COLORS`;
+
+        const eqRows = [
+            { key: 'Paint Code', val: `${brand.name} ${paint.name} (${paint.code})` },
+            ...(brand.extraSpecLabel ? [{ key: brand.extraSpecLabel, val: brand.getExtraSpecValue(paint) }] : []),
+            { key: 'HEX', val: paint.hex },
+            { key: 'RGB', val: `rgb(${paint.r8}, ${paint.g8}, ${paint.b8})` },
+            { key: 'HSL', val: `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)` },
+            { key: 'OKLCH', val: `oklch(${(ok.L * 100).toFixed(1)}% ${ok.C.toFixed(3)} ${(Number.isFinite(ok.H) ? ok.H : 0).toFixed(1)})` },
+            { key: 'CMYK', val: `${cmyk.c}%, ${cmyk.m}%, ${cmyk.y}%, ${cmyk.k}%` }
+        ];
+
+        const DAB_POS = ['0% 0%', '100% 0%', '0% 100%', '100% 100%'];
+        const isPinnedNow = () => {
+            const rgb12 = App.ColorMath.hex8ToRgb12(paint.hex);
+            return Boolean(App.State && App.State.isPinned(rgb12.r12, rgb12.g12, rgb12.b12));
+        };
+
+        const roomClass = (r) => (r.id === 'living' ? 'is-room-living' : (r.id === 'bedroom' ? 'is-room-bedroom' : 'is-room-dining'));
+        const ticketInk = getContrastInk(paint.hex);
+        const origInk = getContrastInk(paint.hex);
+
+        mount.innerHTML = `
+            <div class="paint-hero-wrap pd-hero-wrap">
+                <section id="pdHeroSection" class="paint-hero pd-hero has-custom-wall ${roomClass(activeRoom)} ${isDarkWall ? 'is-dark-wall' : ''}" aria-label="${escapeHtml(paint.name)} room preview">
+                    <div class="paint-hero-frame">
+                        <img id="pdHeroImg" src="${activeRoom.img}" alt="${escapeHtml(activeRoom.alt)}" class="paint-hero-bg" fetchpriority="high" decoding="async">
+                        <div id="pdHeroWallLayer" class="paint-hero-wall-layer paint-hero-wall-current" style="--wall-hex:${paint.hex};" aria-hidden="true"></div>
+                        <img id="pdHeroFgImg" src="${activeRoom.fg || ''}" alt="" class="paint-hero-fg ${activeRoom.fg ? '' : 'hidden'}" aria-hidden="true" decoding="async">
+                    </div>
+                    <div class="paint-hero-scrim pd-hero-scrim" aria-hidden="true"></div>
+
+                    <div class="pd-hero-content">
+                        <a href="${backUrl}" class="pd-back-link">${ICON_BACK}<span>All paints</span></a>
+
+                        <div class="pd-hero-main">
+                            <div class="pd-hero-kicker">${escapeHtml(brand.name)} · ${escapeHtml(paint.code)}</div>
+                            <h1 class="pd-hero-title">${escapeHtml(paint.name)}</h1>
+                            <div class="pd-hero-actions">
+                                <button id="pdCopyHexPill" type="button" class="pd-pill-hex" title="Copy ${paint.hex}">
+                                    ${ICON_COPY}
+                                    <span>${paint.hex}</span>
+                                </button>
+                                <a href="${exploreUrl}" class="pd-pill-explore">
+                                    <span>Explore color</span>
+                                    <span aria-hidden="true">→</span>
+                                </a>
+                                <button id="pdPinBtn" type="button" class="pd-pill-pin ${isPinnedNow() ? 'is-pinned' : ''}">
+                                    <span>${isPinnedNow() ? '✓ Pinned' : '+ Pin'}</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div aria-hidden="true"></div>
+                    </div>
+
+                    <div class="paint-hero-controls">
+                        <div id="pdRoomPicker" class="paint-room-picker">
+                            <button id="pdRoomBtn" type="button" class="paint-room-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="pdRoomMenu">
+                                <span id="pdRoomBtnLabel">${escapeHtml(activeRoom.label)}</span>
+                                <svg class="paint-room-chev" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M4 10l4-4 4 4"/>
+                                </svg>
+                            </button>
+                            <div id="pdRoomMenu" class="paint-room-menu hidden" role="listbox" aria-label="Select room preview">
+                                ${ROOM_SCENES.map((r) => `
+                                    <button type="button" class="paint-room-option ${r.id === activeRoom.id ? 'is-active' : ''}" role="option" aria-selected="${r.id === activeRoom.id}" data-pd-room="${r.id}">
+                                        <img src="${r.img}" alt="" class="paint-room-thumb" aria-hidden="true" loading="lazy" decoding="async">
+                                        <span class="paint-room-meta">
+                                            <strong>${escapeHtml(r.label)}</strong>
+                                            <small>${escapeHtml(r.desc)}</small>
+                                        </span>
+                                        <span class="paint-room-check" aria-hidden="true">${ICON_CHECK}</span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <button id="pdExpandBtn" type="button" class="paint-hero-pill paint-hero-icon-pill" title="Expand room preview" aria-label="Expand room preview">
+                            ${ICON_EXPAND}
+                        </button>
+                    </div>
+                </section>
+            </div>
+
+            <div class="pd-container">
+                <!-- 1. Textured dab + Light reflectance + Profile specs -->
+                <section class="pd-lrv-section" aria-label="Light reflectance and paint profile">
+                    <div class="pd-dab-stage">
+                        <div class="pd-dab-wrap">
+                            <i class="paint-dab" style="--sample:${paint.hex}; --pos:0% 0%; --fx:1;" aria-hidden="true"></i>
+                        </div>
+                        <a href="${exploreUrl}" class="pd-dab-ticket" style="--ticket-hex:${paint.hex}; --ticket-ink:${ticketInk};" title="Explore ${paint.hex}">
+                            <span>${paint.hex}</span>
+                            <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
+
+                    <div class="pd-lrv-mid">
+                        <h2 class="pd-serif-title">Light reflectance</h2>
+                        <div class="pd-lrv-kicker"><strong>LRV ${lrvVal}</strong> · ${escapeHtml(lrvInfo.label)}</div>
+                        <div class="pd-lrv-track-wrap">
+                            <div class="pd-lrv-track">
+                                <span class="pd-lrv-dot" style="--lrv-pct:${Math.min(98, Math.max(2, lrvVal))}%; --dot-hex:${paint.hex};" aria-hidden="true"></span>
+                            </div>
+                            <div class="pd-lrv-scale">
+                                <span>0 · Black</span>
+                                <span>100 · White</span>
+                            </div>
+                        </div>
+                        <p class="pd-lrv-desc">${escapeHtml(lrvInfo.desc)}</p>
+                    </div>
+
+                    <div class="pd-profile-specs">
+                        <div class="pd-profile-item">
+                            <span>Color family</span>
+                            <strong>${escapeHtml(paint.familyEn || paint.familyVi || paint.family)}</strong>
+                        </div>
+                        <div class="pd-profile-item">
+                            <span>Undertone</span>
+                            <strong>${escapeHtml(undertone)}</strong>
+                        </div>
+                        <div class="pd-profile-item">
+                            <span>Best rooms &amp; surfaces</span>
+                            <strong>${escapeHtml(bestRooms)}</strong>
+                        </div>
+                        <div class="pd-profile-item">
+                            <span>Coordinating trim</span>
+                            <div class="pd-trim-links">
+                                ${trimPaints.map((tp, idx) => `<a href="${getPaintDetailUrl(brand.id, tp.id, activeRoom.id)}">${escapeHtml(tp.name)} (${escapeHtml(tp.code)})</a>${idx < trimPaints.length - 1 ? '<span aria-hidden="true">,</span>' : ''}`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. Across the paint houses -->
+                ${crossDupes.length ? `
+                <hr class="pd-divider">
+                <section aria-labelledby="pdCrossHeading">
+                    <div class="pd-section-head">
+                        <div>
+                            <h2 id="pdCrossHeading" class="pd-serif-title">Across the paint houses</h2>
+                            <p class="pd-subcopy">Closest cross-brand dupes to ${escapeHtml(paint.name)} by OKLab distance. The left half shows the original.</p>
+                        </div>
+                        <a href="${matcherUrl}" class="pd-head-link">Compare in paint matcher →</a>
+                    </div>
+                    <div class="pd-cross-grid">
+                        ${crossDupes.map((d) => {
+                            const dupeInk = getContrastInk(d.item.hex);
+                            const diffStr = d.lrvDiff >= 0 ? `+${d.lrvDiff}` : `${d.lrvDiff}`;
+                            return `
+                            <a href="${getPaintDetailUrl(d.brand.id, d.item.id, activeRoom.id)}" class="pd-cross-card">
+                                <div class="pd-cross-split">
+                                    <div class="pd-cross-half" style="background:${paint.hex}; color:${origInk};"><span>${escapeHtml(paint.code)}</span></div>
+                                    <div class="pd-cross-half" style="background:${d.item.hex}; color:${dupeInk};"><span>${escapeHtml(d.item.code)}</span></div>
+                                </div>
+                                <strong class="pd-cross-name">${escapeHtml(d.item.name)}</strong>
+                                <span class="pd-cross-meta">${escapeHtml(d.brand.name)} · ${d.item.hex}</span>
+                                <span class="pd-cross-meta">LRV ${d.item.lrv} (${diffStr}) · ΔE ${d.de.toFixed(1)}</span>
+                            </a>`;
+                        }).join('')}
+                    </div>
+                </section>` : ''}
+
+                <!-- 3. Digital equivalents + Closest matches -->
+                <hr class="pd-divider">
+                <section class="pd-specs-split" aria-label="Digital equivalents and system matches">
+                    <div>
+                        <h2 class="pd-serif-title">Digital equivalents</h2>
+                        <p class="pd-subcopy">Screen approximations for web mockups, renderings and mood boards.</p>
+                        <div class="pd-eq-table">
+                            ${eqRows.map((row) => `
+                                <div class="pd-eq-row">
+                                    <span class="pd-eq-key">${escapeHtml(row.key)}</span>
+                                    <span class="pd-eq-val">${escapeHtml(row.val)}</span>
+                                    <button type="button" class="pd-eq-copy" data-pd-copy="${escapeHtml(row.val)}" data-pd-label="${escapeHtml(row.key)}" title="Copy ${escapeHtml(row.key)}" aria-label="Copy ${escapeHtml(row.key)}">
+                                        ${ICON_COPY}
+                                    </button>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <a href="${exploreUrl}" class="pd-eq-more">Explore harmonies &amp; shades →</a>
+                    </div>
+
+                    <div>
+                        <h2 class="pd-serif-title">Closest matches</h2>
+                        <p class="pd-subcopy">Approximate equivalents in other color systems.</p>
+                        <div class="pd-match-list">
+                            ${sysMatches.ral ? `
+                                <a href="${App.Routes.getUrlForRalColor(sysMatches.ral.item.num)}" class="pd-match-row">
+                                    <span class="pd-match-dot" style="background:${sysMatches.ral.item.hex};"></span>
+                                    <span class="pd-match-info">
+                                        <small>RAL Classic · ${sysMatches.ral.item.hex} · ΔE ${sysMatches.ral.de.toFixed(1)}</small>
+                                        <strong>RAL ${escapeHtml(sysMatches.ral.item.num)} · ${escapeHtml(sysMatches.ral.item.name)}</strong>
+                                    </span>
+                                    <span class="pd-match-arrow" aria-hidden="true">→</span>
+                                </a>` : ''}
+                            ${sysMatches.pt ? `
+                                <a href="${App.Routes.getUrlForPtColor(sysMatches.pt.code, sysMatches.pt.source)}" class="pd-match-row">
+                                    <span class="pd-match-dot" style="background:${sysMatches.pt.hex};"></span>
+                                    <span class="pd-match-info">
+                                        <small>PT / Pantone · ${sysMatches.pt.hex} · ΔE ${sysMatches.pt.de.toFixed(1)}</small>
+                                        <strong>${escapeHtml(sysMatches.pt.code)}</strong>
+                                    </span>
+                                    <span class="pd-match-arrow" aria-hidden="true">→</span>
+                                </a>` : ''}
+                            ${sysMatches.tw ? `
+                                <a href="${App.Routes.getUrlForTailwindColor(sysMatches.tw.item.token)}" class="pd-match-row">
+                                    <span class="pd-match-dot" style="background:${sysMatches.tw.item.hex};"></span>
+                                    <span class="pd-match-info">
+                                        <small>Tailwind CSS · ${sysMatches.tw.item.hex} · ΔE ${sysMatches.tw.de.toFixed(1)}</small>
+                                        <strong>${escapeHtml(sysMatches.tw.item.token)}</strong>
+                                    </span>
+                                    <span class="pd-match-arrow" aria-hidden="true">→</span>
+                                </a>` : ''}
+                        </div>
+                        <a href="${contrastUrl}" class="pd-contrast-strip" style="background:${paint.hex};" title="Open in Contrast Checker">
+                            <span class="pd-contrast-half" style="color:#FFFFFF;">
+                                <span>White text</span>
+                                <strong>${ratioWhite.toFixed(2)}:1 (${wcagGrade(ratioWhite)})</strong>
+                            </span>
+                            <span class="pd-contrast-half" style="color:#111113;">
+                                <span>Black text</span>
+                                <strong>${ratioBlack.toFixed(2)}:1 (${wcagGrade(ratioBlack)})</strong>
+                            </span>
+                        </a>
+                    </div>
+                </section>
+
+                <!-- 4. Similar brand paints -->
+                ${similar.length ? `
+                <hr class="pd-divider">
+                <section aria-labelledby="pdSimHeading">
+                    <div class="pd-section-head">
+                        <h2 id="pdSimHeading" class="pd-serif-title">Similar ${escapeHtml(brand.name)} paints</h2>
+                        <a href="${backUrl}" class="pd-head-link">All ${escapeHtml(brand.name)} paints →</a>
+                    </div>
+                    <div class="pd-similar-grid">
+                        ${similar.map((m, idx) => `
+                            <a href="${getPaintDetailUrl(brand.id, m.item.id, activeRoom.id)}" class="pd-sim-card">
+                                <div class="pd-sim-dab-wrap">
+                                    <i class="paint-dab" style="--sample:${m.item.hex}; --pos:${DAB_POS[idx % 4]}; --fx:${idx % 2 === 1 ? -1 : 1};" aria-hidden="true"></i>
+                                </div>
+                                <strong class="pd-sim-name">${escapeHtml(m.item.name)}</strong>
+                                <span class="pd-sim-code">${escapeHtml(m.item.code)} · LRV ${m.item.lrv}</span>
+                                <span class="pd-sim-hex">${m.item.hex}</span>
+                            </a>
+                        `).join('')}
+                    </div>
+                </section>` : ''}
+
+                <hr class="pd-divider">
+                <div class="paint-disclaimer-box">${brand.disclaimerHtml}</div>
+            </div>
+
+            <!-- Fullscreen Room Preview Lightbox -->
+            <div id="pdLightbox" class="modal-overlay pd-lightbox" role="dialog" aria-modal="true" aria-label="Fullscreen room preview" aria-hidden="true">
+                <div id="pdLightboxFrame" class="pd-lightbox-frame paint-hero has-custom-wall ${roomClass(activeRoom)}">
+                    <button id="pdLightboxClose" type="button" class="paint-modal-close pd-lightbox-close" aria-label="Close fullscreen preview">✕</button>
+                    <img id="pdLightboxImg" src="${activeRoom.img}" alt="${escapeHtml(activeRoom.alt)}" class="paint-hero-bg">
+                    <div class="paint-hero-wall-layer paint-hero-wall-current" style="--wall-hex:${paint.hex};" aria-hidden="true"></div>
+                    <img id="pdLightboxFg" src="${activeRoom.fg || ''}" alt="" class="paint-hero-fg ${activeRoom.fg ? '' : 'hidden'}" aria-hidden="true">
+                </div>
+            </div>
+        `;
+
+        // Copy pills & table rows
+        document.getElementById('pdCopyHexPill').addEventListener('click', (e) => {
+            copyWithToast(paint.hex, `${paint.name} HEX`, e.currentTarget);
+        });
+        mount.querySelectorAll('[data-pd-copy]').forEach((btn) => {
+            btn.addEventListener('click', () => copyWithToast(btn.dataset.pdCopy, btn.dataset.pdLabel, btn));
+        });
+
+        // Pin toggle
+        const pinBtn = document.getElementById('pdPinBtn');
+        pinBtn.addEventListener('click', () => {
+            if (!App.State) return;
+            const res = App.State.togglePin(bridgeItem);
+            const nowPinned = isPinnedNow();
+            pinBtn.classList.toggle('is-pinned', nowPinned);
+            pinBtn.innerHTML = `<span>${nowPinned ? '✓ Pinned' : '+ Pin'}</span>`;
+            if (App.UI) {
+                if (res.action === 'added') App.UI.showToast(`Pinned ${paint.name} (${paint.code})`);
+                else if (res.action === 'removed') App.UI.showToast(`Unpinned ${paint.name}`);
+                else if (res.action === 'full') App.UI.showToast(`Collection limit reached (${res.max} colors max).`, true);
+                App.UI.renderPinnedTray(App.State.data, {
+                    onOpenInspector: (c) => App.Routes.openColorDetail(c),
+                    onCopy: (t, l) => copyWithToast(t, l),
+                    onTogglePin: () => {}
+                });
+            }
+        });
+
+        // Room switcher
+        const heroSec = document.getElementById('pdHeroSection');
+        const heroImg = document.getElementById('pdHeroImg');
+        const heroFg = document.getElementById('pdHeroFgImg');
+        const lbFrame = document.getElementById('pdLightboxFrame');
+        const lbImg = document.getElementById('pdLightboxImg');
+        const lbFg = document.getElementById('pdLightboxFg');
+        const roomPicker = document.getElementById('pdRoomPicker');
+        const roomBtn = document.getElementById('pdRoomBtn');
+        const roomMenu = document.getElementById('pdRoomMenu');
+        const roomLbl = document.getElementById('pdRoomBtnLabel');
+
+        const setRoomMenu = (open) => {
+            roomPicker.classList.toggle('is-open', open);
+            roomMenu.classList.toggle('hidden', !open);
+            roomBtn.setAttribute('aria-expanded', String(open));
+        };
+        const switchRoom = (room) => {
+            activeRoom = room;
+            [heroSec, lbFrame].forEach((el) => {
+                el.classList.remove('is-room-dining', 'is-room-living', 'is-room-bedroom');
+                el.classList.add(roomClass(room));
+            });
+            heroImg.src = room.img;
+            heroImg.alt = room.alt;
+            lbImg.src = room.img;
+            lbImg.alt = room.alt;
+            [heroFg, lbFg].forEach((fg) => {
+                if (room.fg) { fg.src = room.fg; fg.classList.remove('hidden'); }
+                else fg.classList.add('hidden');
+            });
+            roomLbl.textContent = room.label;
+            mount.querySelectorAll('[data-pd-room]').forEach((opt) => {
+                const act = opt.dataset.pdRoom === room.id;
+                opt.classList.toggle('is-active', act);
+                opt.setAttribute('aria-selected', String(act));
+            });
+            try {
+                const u = new URL(global.location.href);
+                u.searchParams.set('room', room.id);
+                global.history.replaceState(global.history.state, '', u);
+            } catch (_) {}
+        };
+
+        roomBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setRoomMenu(roomMenu.classList.contains('hidden'));
+        });
+        mount.querySelectorAll('[data-pd-room]').forEach((opt) => {
+            opt.addEventListener('click', () => {
+                const next = ROOM_SCENES.find((r) => r.id === opt.dataset.pdRoom);
+                setRoomMenu(false);
+                if (next && next.id !== activeRoom.id) switchRoom(next);
+            });
+        });
+        document.addEventListener('click', (e) => {
+            if (!roomPicker.contains(e.target)) setRoomMenu(false);
+        });
+
+        // Fullscreen lightbox
+        const lb = document.getElementById('pdLightbox');
+        const closeLb = () => {
+            lb.classList.remove('open');
+            lb.setAttribute('aria-hidden', 'true');
+        };
+        document.getElementById('pdExpandBtn').addEventListener('click', () => {
+            lb.classList.add('open');
+            lb.setAttribute('aria-hidden', 'false');
+        });
+        document.getElementById('pdLightboxClose').addEventListener('click', closeLb);
+        lb.addEventListener('click', (e) => { if (e.target === lb) closeLb(); });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                setRoomMenu(false);
+                closeLb();
+            }
+        });
     }
 
     function initPaintPage() {
@@ -508,11 +1105,15 @@
             return brand.paints.find((p) => p.id === id || (p.ccc && p.ccc === id)) || null;
         }
 
-        let activeRoom = ROOM_SCENES.find((r) => r.id === params.room) || ROOM_SCENES[0];
+        let activeRoom = ROOM_SCENES.find((r) => r.id === params.room) || (params.paint ? ROOM_SCENES[1] : ROOM_SCENES[0]);
         let heroPaints = getHeroPaints(activeBrand);
         const urlPaint = params.paint ? findPaintInBrand(activeBrand, params.paint) : null;
-        let activeHeroPaint = urlPaint || heroPaints.find((p) => p.id === activeBrand.defaultPaintId) || heroPaints[0];
-        let hasCustomWall = activeRoom.chromaWall || Boolean(urlPaint && urlPaint.id !== activeBrand.defaultPaintId);
+        if (urlPaint) {
+            renderPaintDetailPage(mount, activeBrand, urlPaint, BRANDS, activeRoom);
+            return;
+        }
+        let activeHeroPaint = heroPaints.find((p) => p.id === activeBrand.defaultPaintId) || heroPaints[0];
+        let hasCustomWall = activeRoom.chromaWall;
         let lastWallHex = activeHeroPaint.hex;
         let peelAnim = null;
         let counts = computeCounts(activeBrand);
@@ -802,17 +1403,13 @@
             }
         });
 
-        function syncPaintUrl(paint) {
+        function syncPaintUrl() {
             if (!global.history || !global.history.replaceState) return;
             try {
                 const nextUrl = new URL(global.location.href);
                 nextUrl.searchParams.set('brand', activeBrand.id);
                 nextUrl.searchParams.set('room', activeRoom.id);
-                if (paint && paint.id !== activeBrand.defaultPaintId) {
-                    nextUrl.searchParams.set('paint', paint.id);
-                } else {
-                    nextUrl.searchParams.delete('paint');
-                }
+                nextUrl.searchParams.delete('paint');
                 global.history.replaceState(global.history.state, '', nextUrl);
             } catch (err) {
                 /* ignore file:// URL errors */
@@ -1168,7 +1765,7 @@
             gridEl.querySelectorAll('.paint-card').forEach((card) => {
                 const open = () => {
                     const item = findPaintInBrand(activeBrand, card.dataset.paintId);
-                    if (item) openDetailModal(item);
+                    if (item) global.location.href = getPaintDetailUrl(activeBrand.id, item.id, activeRoom.id);
                 };
                 card.addEventListener('click', open);
                 card.addEventListener('keydown', (e) => {
@@ -1353,7 +1950,7 @@
                     const item = findPaintInBrand(activeBrand, el.dataset.matchId);
                     if (item) {
                         closeMatchModal();
-                        openDetailModal(item);
+                        global.location.href = getPaintDetailUrl(activeBrand.id, item.id, activeRoom.id);
                     }
                 });
             });
@@ -1376,7 +1973,7 @@
 
         // Bind Hero controls
         document.getElementById('paintHeroActiveBtn').addEventListener('click', () => {
-            if (activeHeroPaint) openDetailModal(activeHeroPaint);
+            if (activeHeroPaint) global.location.href = getPaintDetailUrl(activeBrand.id, activeHeroPaint.id, activeRoom.id);
         });
         function setRoomMenuOpen(open) {
             roomPicker.classList.toggle('is-open', open);
