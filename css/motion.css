@@ -415,9 +415,23 @@ html.motion-ready .cf2-right-col {
 html.motion-ready .ts2-stop-item,
 html.motion-ready .mg2-preset-card,
 html.motion-ready .cf2-step-card,
-html.motion-ready .ts2-role-row {
+html.motion-ready .ts2-role-row,
+html.motion-ready .pc2-strong-card,
+html.motion-ready .pc2-adj-item {
     animation: lumiFadeUp 340ms var(--ease-out-expo) backwards;
     animation-delay: calc(80ms + var(--i, 0) * 28ms);
+}
+
+html.motion-ready .pc2-head-row {
+    animation: lumiFadeUp 380ms var(--ease-out-expo) 0ms backwards;
+}
+
+html.motion-ready .pc2-left {
+    animation: lumiFadeUp 420ms var(--ease-out-expo) 40ms backwards;
+}
+
+html.motion-ready .pc2-right {
+    animation: lumiFadeScale 440ms var(--ease-out-expo) 80ms backwards;
 }
 
 html.motion-ready .lm-col-rise {

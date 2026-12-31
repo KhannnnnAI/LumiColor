@@ -1127,7 +1127,7 @@
             const allowedTools = new Set([
                 'all', 'palettes', 'picker', 'extractor', 'mixer',
                 'gradient', 'contrast', 'palette-gen', 'ui-theme',
-                'color-wheel', 'mesh-gradient', 'hue-test', 'seasonal-analysis',
+                'color-wheel', 'mesh-gradient', 'hue-test',
                 'chart-scales', 'css-filters', 'color-names', 'palette-checker',
                 'tailwind-scale'
             ]);

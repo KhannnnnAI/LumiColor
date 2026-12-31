@@ -51,7 +51,6 @@
         'tool:color-wheel': 'tools.html?tool=color-wheel',
         'tool:mesh-gradient': 'tools.html?tool=mesh-gradient',
         'tool:hue-test': 'tools.html?tool=hue-test',
-        'tool:seasonal-analysis': 'tools.html?tool=seasonal-analysis',
         'tool:chart-scales': 'tools.html?tool=chart-scales',
         'tool:css-filters': 'tools.html?tool=css-filters',
         'tool:color-names': 'tools.html?tool=color-names',

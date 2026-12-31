@@ -44,8 +44,13 @@
         cfRecent: loadCfRecent(),
         cnHex: '#E63946',
         cnSearch: '',
-        pcColors: ['#0F172A', '#1E293B', '#4F46E5', '#10B981', '#F59E0B', '#F8FAFC'],
-        pcFilter: 'all', // all | pass | fail
+        pcColors: ['#1F1745', '#644AF3', '#F6CADF', '#FA6233', '#FEE54C'],
+        pcText: '#1F1745, #644AF3, #F6CADF, #FA6233, #FEE54C',
+        pcLevel: 'aa', // aa (4.5) | aaa (7.0) | large (3.0)
+        pcPassesOnly: false,
+        pcSelFg: 0,
+        pcSelBg: 2,
+        pcRecent: loadPcRecent(),
         tsHex: '#FF5517',
         tsName: 'brand',
         tsPreviewDark: false,
@@ -55,6 +60,27 @@
         tsHueShift: 0,
         tsExportTab: 'tw4-oklch'
     };
+
+    const PC_RECENT_KEY = 'lumi_palchecker_recent_v1';
+    function loadPcRecent() {
+        try {
+            const raw = global.localStorage.getItem(PC_RECENT_KEY);
+            const arr = raw ? JSON.parse(raw) : [];
+            if (Array.isArray(arr)) {
+                return arr.filter((x) => Array.isArray(x) && x.length >= 2).slice(0, 10);
+            }
+        } catch (err) { /* ignore */ }
+        return [];
+    }
+    function savePcRecent(cols) {
+        if (!Array.isArray(cols) || cols.length < 2) return;
+        const clean = cols.slice(0, 12).map((c) => normalizeHex(c));
+        const sig = clean.join(',');
+        extState.pcRecent = [clean].concat((extState.pcRecent || []).filter((r) => r.join(',') !== sig)).slice(0, 10);
+        try {
+            global.localStorage.setItem(PC_RECENT_KEY, JSON.stringify(extState.pcRecent));
+        } catch (err) { /* ignore */ }
+    }
 
     const CF_RECENT_KEY = 'lumi_cssfilter_recent_v1';
     function loadCfRecent() {
@@ -2588,157 +2614,490 @@
     }
 
     // =========================================================================
-    // 8. PALETTE CHECKER STUDIO (N x N CONTRAST MATRIX + OKLCH AUTO-FIX)
+    // 8. PALETTE CHECKER STUDIO (CONTRAST MATRIX + STRONGEST + ADJUSTMENTS)
     // =========================================================================
+    const PC_LEVELS = {
+        aa:    { id: 'aa',    label: 'AA · 4.5:1',       short: 'AA',       ratio: 4.5 },
+        aaa:   { id: 'aaa',   label: 'AAA · 7:1',        short: 'AAA',      ratio: 7.0 },
+        large: { id: 'large', label: 'Large AA · 3:1',   short: 'Large AA', ratio: 3.0 }
+    };
+
+    const PC_EXAMPLES = [
+        ['#1F1745', '#644AF3', '#F6CADF', '#FA6233', '#FEE54C'],
+        ['#063B3A', '#157F56', '#59A875', '#B6D39D', '#EFE9D1'],
+        ['#0F1B2B', '#34495E', '#5C728A', '#B7C2CC', '#F25C54']
+    ];
+
+    const PC_ICON_COPY = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+    const PC_ICON_PIN = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>`;
+    const PC_ICON_RECENT = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
+    const PC_ICON_CHEV_D = `<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>`;
+
+    function parseHexList(raw) {
+        const matches = String(raw || '').match(/#?[0-9a-fA-F]{6}\b|#?[0-9a-fA-F]{3}\b/g) || [];
+        const out = [];
+        const seen = new Set();
+        for (const m of matches) {
+            const norm = normalizeHex(m, null);
+            if (!norm) continue;
+            if (seen.has(norm)) continue;
+            seen.add(norm);
+            out.push(norm);
+            if (out.length >= 12) break;
+        }
+        return out;
+    }
+
     function autoFixForegroundOklch(fgHex, bgHex, targetRatio) {
         const fgOk = hexToOklch(fgHex);
-        const bgRgb = CM.hexToRgb8(bgHex);
-        const bgLum = CM.getRelativeLuminance(bgRgb.r / 255, bgRgb.g / 255, bgRgb.b / 255);
-        const preferLighter = bgLum < 0.25;
-        let bestHex = preferLighter ? '#FFFFFF' : '#09090B';
+        let bestHex = null;
+        let bestRatio = 0;
         let bestDeltaL = 999;
 
-        for (let step = 0; step <= 100; step++) {
-            const L = step / 100;
+        for (let step = 0; step <= 200; step++) {
+            const L = step / 200;
             const cand = oklchToHex(L, fgOk.C, fgOk.H);
-            if (contrastBetween(cand, bgHex) >= targetRatio) {
+            const r = contrastBetween(cand, bgHex);
+            if (r >= targetRatio) {
                 const dL = Math.abs(L - fgOk.L);
                 if (dL < bestDeltaL) {
                     bestDeltaL = dL;
                     bestHex = cand;
+                    bestRatio = r;
                 }
             }
         }
-        return bestHex;
+        if (!bestHex) {
+            const wR = contrastBetween('#FFFFFF', bgHex);
+            const bR = contrastBetween('#09090B', bgHex);
+            bestHex = wR >= bR ? '#FFFFFF' : '#09090B';
+            bestRatio = Math.max(wR, bR);
+        }
+        return { hex: bestHex, ratio: bestRatio };
     }
 
     function renderPaletteChecker(mount, state, handlers) {
+        let recentOpen = false;
+
         const renderAll = () => {
-            const cols = extState.pcColors;
-            let totalPairs = 0;
-            let passAA = 0;
-            let passAAA = 0;
+            const cols = extState.pcColors.length >= 2 ? extState.pcColors : ['#1F1745', '#F6CADF'];
+            extState.pcColors = cols;
+            if (extState.pcSelFg >= cols.length) extState.pcSelFg = 0;
+            if (extState.pcSelBg >= cols.length) extState.pcSelBg = Math.min(1, cols.length - 1);
+            if (extState.pcSelFg === extState.pcSelBg) extState.pcSelBg = (extState.pcSelFg + 1) % cols.length;
+
+            const lvl = PC_LEVELS[extState.pcLevel] || PC_LEVELS.aa;
+            const pairs = [];
+            let passCount = 0;
 
             for (let i = 0; i < cols.length; i++) {
                 for (let j = 0; j < cols.length; j++) {
                     if (i === j) continue;
-                    totalPairs++;
-                    const r = contrastBetween(cols[i], cols[j]);
-                    if (r >= 4.5) passAA++;
-                    if (r >= 7.0) passAAA++;
+                    const ratio = contrastBetween(cols[i], cols[j]);
+                    const pass = ratio >= lvl.ratio;
+                    if (pass) passCount++;
+                    pairs.push({ fgIdx: i, bgIdx: j, fg: cols[i], bg: cols[j], ratio, pass });
                 }
             }
 
+            const totalPairs = pairs.length;
+            const selFg = cols[extState.pcSelFg];
+            const selBg = cols[extState.pcSelBg];
+            const selRatio = contrastBetween(selFg, selBg);
+            const selPass = selRatio >= lvl.ratio;
+
+            const strongest = pairs.slice().sort((a, b) => b.ratio - a.ratio).slice(0, 6);
+            const failing = pairs.filter((p) => !p.pass).slice(0, 6).map((p) => {
+                const fix = autoFixForegroundOklch(p.fg, p.bg, lvl.ratio + 0.01);
+                return Object.assign({}, p, { fixHex: fix.hex, fixRatio: fix.ratio });
+            });
+
+            const rgb12 = CM.hex8ToRgb12(selFg);
+            const isPinned = App.State && App.State.isPinned && App.State.isPinned(rgb12.r12, rgb12.g12, rgb12.b12);
+
+            const jsonReport = () => JSON.stringify({
+                level: lvl.short,
+                threshold: lvl.ratio,
+                palette: cols,
+                summary: { passed: passCount, total: totalPairs },
+                pairs: pairs.map((p) => ({
+                    text: p.fg,
+                    background: p.bg,
+                    ratio: Number(p.ratio.toFixed(2)),
+                    pass: p.pass
+                }))
+            }, null, 2);
+
             mount.innerHTML = `
-                ${topbarHtml('Palette checker', `
-                    <button id="pcImportPins" type="button" class="xt-btn">Load pinned</button>
-                    <button id="pcAddBtn" type="button" class="xt-btn xt-btn-primary">+ Add color</button>
-                `)}
+                <div class="pk-topbar">
+                    <nav class="pk-breadcrumb" aria-label="Breadcrumb">
+                        <button type="button" class="pk-crumb-link" data-xt-back>
+                            <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M10 3.5L5.5 8 10 12.5"/>
+                            </svg>
+                            <span>All tools</span>
+                        </button>
+                        <span class="pk-crumb-sep" aria-hidden="true">/</span>
+                        <span class="pk-crumb-current">Palette checker</span>
+                    </nav>
 
-                <div class="xt-hero-row">
-                    <div>
-                        <h1 class="xt-title">Palette checker</h1>
-                        <p class="xt-sub">Audit every foreground and background pair across your palette with WCAG AA/AAA scores and 1-click OKLCH Auto-Fix.</p>
-                    </div>
-                    <div class="xt-pill-group">
-                        <button type="button" class="xt-pill ${extState.pcFilter === 'all' ? 'active' : ''}" data-pc-f="all">All (${totalPairs})</button>
-                        <button type="button" class="xt-pill ${extState.pcFilter === 'pass' ? 'active' : ''}" data-pc-f="pass">AA+ Pass (${passAA})</button>
-                        <button type="button" class="xt-pill ${extState.pcFilter === 'fail' ? 'active' : ''}" data-pc-f="fail">Failing (${totalPairs - passAA})</button>
-                    </div>
-                </div>
+                    <div class="pk-top-actions">
+                        <button id="pcPinTopBtn" type="button" class="pk-top-btn ${isPinned ? 'is-active' : ''}" title="Pin selected foreground color">
+                            ${PC_ICON_PIN}
+                            <span>${isPinned ? 'Pinned' : 'Pin'}</span>
+                        </button>
 
-                <div class="pc-swatch-bar">
-                    ${cols.map((hx, idx) => `
-                        <div class="pc-swatch-chip">
-                            <button type="button" class="xt-color-swatch-btn" style="width:26px;height:26px;background:${hx};" data-pc-edit="${idx}" aria-label="Pick swatch ${idx + 1}" title="Pick color"></button>
-                            <span style="font-family:var(--font-mono);font-size:12.5px;font-weight:600;">${hx}</span>
-                            ${cols.length > 2 ? `<button type="button" class="mg-del-btn" data-pc-del="${idx}" title="Remove">✕</button>` : ''}
+                        <div class="pk-recent-menu-wrap">
+                            <button id="pcRecentBtn" type="button" class="pk-top-btn" aria-expanded="${recentOpen}" aria-haspopup="true">
+                                ${PC_ICON_RECENT}
+                                <span>Recent</span>
+                                ${PC_ICON_CHEV_D}
+                            </button>
+                            <div id="pcRecentPop" class="pk-recent-popover ${recentOpen ? '' : 'hidden'}" role="menu">
+                                <div class="pk-recent-pop-head">
+                                    <span>Recent palettes</span>
+                                    <button id="pcClearRecentBtn" type="button" class="pk-pop-clear">Clear</button>
+                                </div>
+                                <div class="pk-recent-pop-list">
+                                    ${(extState.pcRecent && extState.pcRecent.length)
+                                        ? extState.pcRecent.map((pal, idx) => `
+                                            <button type="button" class="pk-pop-item" data-pc-recent="${idx}">
+                                                <span class="pc2-pop-strip">${pal.slice(0, 5).map((h) => `<i style="background:${h};"></i>`).join('')}</span>
+                                                <span class="pk-pop-hex">${pal.length} colors</span>
+                                            </button>
+                                        `).join('')
+                                        : `<div class="pk-pop-empty">No recent palettes yet.</div>`
+                                    }
+                                </div>
+                            </div>
                         </div>
-                    `).join('')}
-                    <span style="margin-left:auto;font-size:12.5px;color:#8E8E98;">AA Pass: <strong>${passAA}/${totalPairs}</strong> · AAA: <strong>${passAAA}/${totalPairs}</strong></span>
+                    </div>
                 </div>
 
-                <div class="pc-matrix-wrap">
-                    <table class="pc-matrix" aria-label="Foreground vs Background contrast matrix">
-                        <thead>
-                            <tr>
-                                <th>Text ↓ / BG →</th>
-                                ${cols.map((bg) => `<th><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${bg};vertical-align:middle;margin-right:6px;border:1px solid rgba(255,255,255,0.2);"></span>${bg}</th>`).join('')}
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${cols.map((fg, rIdx) => `
-                                <tr>
-                                    <th><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${fg};vertical-align:middle;margin-right:6px;border:1px solid rgba(255,255,255,0.2);"></span>${fg}</th>
-                                    ${cols.map((bg, cIdx) => {
-                                        if (rIdx === cIdx) return `<td class="pc-cell pc-cell-same">—</td>`;
-                                        const ratio = contrastBetween(fg, bg);
-                                        const pass = ratio >= 4.5;
-                                        const badge = ratio >= 7 ? 'AAA' : ratio >= 4.5 ? 'AA' : ratio >= 3 ? 'AA Large' : 'Fail';
-                                        const dimmed = (extState.pcFilter === 'pass' && !pass) || (extState.pcFilter === 'fail' && pass);
-                                        return `
-                                            <td class="pc-cell" style="background:${bg};color:${fg};opacity:${dimmed ? 0.16 : 1};">
-                                                <div class="pc-cell-sample">Aa</div>
-                                                <div class="pc-cell-ratio">${ratio.toFixed(2)}:1</div>
-                                                <span class="pc-cell-badge">${badge}</span>
-                                                ${!pass ? `<button type="button" class="pc-fix-btn" data-pc-fix-fg="${rIdx}" data-pc-fix-bg="${cIdx}" title="Adjust foreground in OKLCH to reach AA 4.5:1">Auto-Fix</button>` : ''}
-                                            </td>
-                                        `;
-                                    }).join('')}
-                                </tr>
+                <!-- Header Row -->
+                <header class="pc2-head-row">
+                    <h1 class="pc2-title">Contrast matrix</h1>
+                    <div class="pc2-level-tabs" role="tablist" aria-label="WCAG contrast threshold">
+                        ${Object.values(PC_LEVELS).map((lv) => `
+                            <button type="button" class="pc2-level-btn ${lvl.id === lv.id ? 'active' : ''}" role="tab" aria-selected="${lvl.id === lv.id}" data-pc2-lvl="${lv.id}">${lv.label}</button>
+                        `).join('')}
+                    </div>
+                </header>
+
+                <!-- Main 2-Column Split Workspace -->
+                <section class="pc2-workspace">
+                    <aside class="pc2-left">
+                        <div class="pc2-label-row">
+                            <label for="pc2Textarea" class="pc2-label">Paste HEX colors</label>
+                            <span class="pc2-count">${cols.length} / 12</span>
+                        </div>
+
+                        <textarea id="pc2Textarea" class="pc2-textarea" rows="3" spellcheck="false" placeholder="#1F1745, #644AF3, #F6CADF, ...">${extState.pcText}</textarea>
+
+                        <div class="pc2-examples-row">
+                            <span class="pc2-ex-label">Examples</span>
+                            <div class="pc2-ex-strips">
+                                ${PC_EXAMPLES.map((pal, idx) => `
+                                    <button type="button" class="pc2-ex-strip" data-pc2-ex="${idx}" title="Load example palette ${idx + 1}" aria-label="Load example palette ${idx + 1}">
+                                        ${pal.map((hx) => `<span style="background:${hx};"></span>`).join('')}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="pc2-stat-row">
+                            <div class="pc2-stat-text">
+                                <strong class="pc2-stat-big">${passCount}</strong>
+                                <span>/ ${totalPairs} ${lvl.short} pairs</span>
+                            </div>
+                            <button id="pc2PassOnlyBtn" type="button" class="pc2-pill-toggle ${extState.pcPassesOnly ? 'is-active' : ''}">Passes only</button>
+                        </div>
+
+                        <div class="pc2-selected-head">
+                            <span class="pc2-sel-label">Selected pair</span>
+                            <span class="pc2-sel-ratio">${selRatio.toFixed(2)}:1 · ${selPass ? 'Pass' : 'Fail'}</span>
+                        </div>
+
+                        <div class="pc2-preview-card" style="background:${selBg};color:${selFg};">
+                            <div class="pc2-preview-word">Studio</div>
+                            <div class="pc2-preview-sub">Read the fine print.</div>
+                        </div>
+
+                        <div class="pc2-sel-meta">
+                            <button type="button" id="pc2SelFgBtn" class="pc2-sel-chip" title="Edit text color">
+                                <span class="pc2-sel-dot" style="background:${selFg};"></span>
+                                <span>${selFg}</span>
+                            </button>
+                            <button type="button" id="pc2SelBgBtn" class="pc2-sel-chip" title="Edit background color">
+                                <span class="pc2-sel-dot" style="background:${selBg};"></span>
+                                <span>${selBg}</span>
+                            </button>
+                            <button id="pc2InspectBtn" type="button" class="pc2-outline-pill pc2-inspect-btn">Inspect →</button>
+                        </div>
+
+                        <div class="pc2-cta-row">
+                            <button id="pc2CopyJsonBtn" type="button" class="pc2-solid-btn">
+                                ${PC_ICON_COPY}
+                                <span>Copy JSON report</span>
+                            </button>
+                            <button id="pc2OpenPalBtn" type="button" class="pc2-outline-pill pc2-sim-btn">Open palette →</button>
+                        </div>
+                    </aside>
+
+                    <div class="pc2-right">
+                        <div class="pc2-matrix-meta">
+                            <span>Text ↓ &nbsp; Background →</span>
+                            <span>Choose a pair to inspect</span>
+                        </div>
+
+                        <div class="pc2-matrix-scroll">
+                            <table class="pc2-matrix" aria-label="Foreground vs Background contrast matrix">
+                                <thead>
+                                    <tr>
+                                        <th class="pc2-corner"></th>
+                                        ${cols.map((bg) => `
+                                            <th class="pc2-col-head">
+                                                <span class="pc2-head-bar" style="background:${bg};"></span>
+                                                <span class="pc2-head-hex">${bg.slice(1)}</span>
+                                            </th>
+                                        `).join('')}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${cols.map((fg, rIdx) => `
+                                        <tr>
+                                            <th class="pc2-row-head">
+                                                <span class="pc2-head-hex">${fg.slice(1)}</span>
+                                                <span class="pc2-head-bar" style="background:${fg};"></span>
+                                            </th>
+                                            ${cols.map((bg, cIdx) => {
+                                                if (rIdx === cIdx) {
+                                                    return `<td class="pc2-td"><div class="pc2-cell-diag" aria-hidden="true"></div></td>`;
+                                                }
+                                                const ratio = contrastBetween(fg, bg);
+                                                const pass = ratio >= lvl.ratio;
+                                                const isSel = rIdx === extState.pcSelFg && cIdx === extState.pcSelBg;
+                                                const dimmed = extState.pcPassesOnly && !pass;
+                                                return `
+                                                    <td class="pc2-td">
+                                                        <button
+                                                            type="button"
+                                                            class="pc2-cell ${isSel ? 'is-selected' : ''} ${dimmed ? 'is-dimmed' : ''}"
+                                                            data-pc2-cell="${rIdx}:${cIdx}"
+                                                            aria-label="${fg} on ${bg}, contrast ${ratio.toFixed(2)}:1, ${pass ? 'Pass' : 'Fail'}"
+                                                        >
+                                                            <span class="pc2-cell-top" style="background:${bg};color:${fg};">Aa</span>
+                                                            <span class="pc2-cell-foot">
+                                                                <span aria-hidden="true">${pass ? '✓' : '×'}</span>
+                                                                <span>${ratio.toFixed(2)}</span>
+                                                            </span>
+                                                        </button>
+                                                    </td>
+                                                `;
+                                            }).join('')}
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Strongest pairs -->
+                <section class="pc2-section">
+                    <h2 class="pc2-sec-title">Strongest pairs</h2>
+                    <div class="pc2-strong-grid">
+                        ${strongest.map((p) => `
+                            <button type="button" class="pc2-strong-card" data-pc2-pick-pair="${p.fgIdx}:${p.bgIdx}">
+                                <span class="pc2-strong-swatch" style="background:${p.bg};color:${p.fg};">The quick brown fox</span>
+                                <span class="pc2-strong-meta">${p.fg} on ${p.bg} · ${p.ratio.toFixed(2)}:1</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </section>
+
+                <!-- Suggested adjustments -->
+                <section class="pc2-section">
+                    <h2 class="pc2-sec-title">Suggested adjustments</h2>
+                    <p class="pc2-sec-sub">Change one text color across your palette. Every pair updates with it.</p>
+
+                    ${failing.length ? `
+                        <div class="pc2-adj-grid">
+                            ${failing.map((p) => `
+                                <div class="pc2-adj-item">
+                                    <span class="pc2-adj-label">${p.fg} on ${p.bg}</span>
+                                    <button type="button" class="pc2-adj-btn" data-pc2-apply-fix="${p.fgIdx}:${p.fixHex}" title="Replace ${p.fg} with ${p.fixHex} across palette">
+                                        <span class="pc2-adj-dot" style="background:${p.fixHex};"></span>
+                                        <span>Use ${p.fixHex} · ${p.fixRatio.toFixed(2)}:1</span>
+                                    </button>
+                                </div>
                             `).join('')}
-                        </tbody>
-                    </table>
-                </div>
+                        </div>
+                    ` : `
+                        <div class="pc2-all-pass">All ${totalPairs} pairs pass ${lvl.label} contrast!</div>
+                    `}
+                </section>
             `;
 
             bindBack(mount, handlers);
 
-            mount.querySelectorAll('[data-pc-f]').forEach((b) => {
-                b.addEventListener('click', () => { extState.pcFilter = b.dataset.pcF; renderAll(); });
+            // Topbar Pin & Recent
+            document.getElementById('pcPinTopBtn').addEventListener('click', () => {
+                handlers.onTogglePin(makeBridge(selFg, state));
+                renderAll();
             });
-            mount.querySelectorAll('[data-pc-edit]').forEach((btn) => {
-                btn.addEventListener('click', (e) => {
+            const recentBtn = document.getElementById('pcRecentBtn');
+            const recentPop = document.getElementById('pcRecentPop');
+            recentBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                recentOpen = !recentOpen;
+                recentPop.classList.toggle('hidden', !recentOpen);
+                recentBtn.setAttribute('aria-expanded', String(recentOpen));
+            });
+            const clearRecBtn = document.getElementById('pcClearRecentBtn');
+            if (clearRecBtn) {
+                clearRecBtn.addEventListener('click', (e) => {
                     e.stopPropagation();
-                    const idx = Number(btn.dataset.pcEdit);
-                    openCustomPicker(btn, extState.pcColors[idx], (nextHex) => {
-                        extState.pcColors[idx] = nextHex.toUpperCase();
+                    extState.pcRecent = [];
+                    try { global.localStorage.removeItem(PC_RECENT_KEY); } catch (err) {}
+                    renderAll();
+                });
+            }
+            mount.querySelectorAll('[data-pc-recent]').forEach((b) => {
+                b.addEventListener('click', () => {
+                    const pal = extState.pcRecent[Number(b.dataset.pcRecent)];
+                    if (!pal) return;
+                    extState.pcColors = pal.slice();
+                    extState.pcText = pal.join(', ');
+                    extState.pcSelFg = 0;
+                    extState.pcSelBg = Math.min(1, pal.length - 1);
+                    recentOpen = false;
+                    renderAll();
+                });
+            });
+            mount.addEventListener('click', (e) => {
+                if (recentOpen && !recentPop.contains(e.target) && !recentBtn.contains(e.target)) {
+                    recentOpen = false;
+                    recentPop.classList.add('hidden');
+                    recentBtn.setAttribute('aria-expanded', 'false');
+                }
+            });
+
+            // Level tabs
+            mount.querySelectorAll('[data-pc2-lvl]').forEach((b) => {
+                b.addEventListener('click', () => {
+                    extState.pcLevel = b.dataset.pc2Lvl;
+                    renderAll();
+                });
+            });
+
+            // Textarea live parse
+            const textarea = document.getElementById('pc2Textarea');
+            textarea.addEventListener('change', () => {
+                extState.pcText = textarea.value;
+                const parsed = parseHexList(textarea.value);
+                if (parsed.length >= 2) {
+                    extState.pcColors = parsed;
+                    extState.pcText = parsed.join(', ');
+                    extState.pcSelFg = 0;
+                    extState.pcSelBg = Math.min(2, parsed.length - 1);
+                    savePcRecent(parsed);
+                    renderAll();
+                } else if (App.UI && App.UI.showToast) {
+                    App.UI.showToast('Please enter at least 2 valid HEX colors', true);
+                }
+            });
+
+            // Examples
+            mount.querySelectorAll('[data-pc2-ex]').forEach((b) => {
+                b.addEventListener('click', () => {
+                    const pal = PC_EXAMPLES[Number(b.dataset.pc2Ex)];
+                    if (!pal) return;
+                    extState.pcColors = pal.slice();
+                    extState.pcText = pal.join(', ');
+                    extState.pcSelFg = 0;
+                    extState.pcSelBg = 2;
+                    savePcRecent(extState.pcColors);
+                    renderAll();
+                });
+            });
+
+            // Passes only toggle
+            document.getElementById('pc2PassOnlyBtn').addEventListener('click', () => {
+                extState.pcPassesOnly = !extState.pcPassesOnly;
+                renderAll();
+            });
+
+            // Select cells & strongest pairs
+            const selectPair = (str) => {
+                const [fi, bi] = String(str).split(':').map(Number);
+                if (!Number.isNaN(fi) && !Number.isNaN(bi) && fi !== bi) {
+                    extState.pcSelFg = fi;
+                    extState.pcSelBg = bi;
+                    renderAll();
+                }
+            };
+            mount.querySelectorAll('[data-pc2-cell]').forEach((b) => {
+                b.addEventListener('click', () => selectPair(b.dataset.pc2Cell));
+            });
+            mount.querySelectorAll('[data-pc2-pick-pair]').forEach((b) => {
+                b.addEventListener('click', () => {
+                    selectPair(b.dataset.pc2PickPair);
+                    mount.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+            });
+
+            // Edit selected fg / bg using custom openColorPopover
+            const fgBtn = document.getElementById('pc2SelFgBtn');
+            fgBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openCustomPicker(fgBtn, selFg, (hx) => {
+                    const up = hx.toUpperCase();
+                    extState.pcColors[extState.pcSelFg] = up;
+                    extState.pcText = extState.pcColors.join(', ');
+                    const dot = fgBtn.querySelector('.pc2-sel-dot');
+                    if (dot) dot.style.background = up;
+                    renderAll();
+                }, () => savePcRecent(extState.pcColors));
+            });
+
+            const bgBtn = document.getElementById('pc2SelBgBtn');
+            bgBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openCustomPicker(bgBtn, selBg, (hx) => {
+                    const up = hx.toUpperCase();
+                    extState.pcColors[extState.pcSelBg] = up;
+                    extState.pcText = extState.pcColors.join(', ');
+                    const dot = bgBtn.querySelector('.pc2-sel-dot');
+                    if (dot) dot.style.background = up;
+                    renderAll();
+                }, () => savePcRecent(extState.pcColors));
+            });
+
+            // Suggested OKLCH adjustment buttons
+            mount.querySelectorAll('[data-pc2-apply-fix]').forEach((b) => {
+                b.addEventListener('click', () => {
+                    const [idxStr, newHex] = String(b.dataset.pc2ApplyFix).split(':');
+                    const idx = Number(idxStr);
+                    if (!Number.isNaN(idx) && newHex) {
+                        extState.pcColors[idx] = newHex.toUpperCase();
+                        extState.pcText = extState.pcColors.join(', ');
+                        savePcRecent(extState.pcColors);
+                        if (App.UI && App.UI.showToast) App.UI.showToast(`Updated text color to ${newHex.toUpperCase()}`);
                         renderAll();
-                    });
+                    }
                 });
             });
-            mount.querySelectorAll('[data-pc-del]').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    extState.pcColors.splice(Number(btn.dataset.pcDel), 1);
-                    renderAll();
-                });
+
+            // Inspect, Copy JSON report & Open palette
+            document.getElementById('pc2InspectBtn').addEventListener('click', () => {
+                handlers.onOpenTool('contrast', { fg: selFg.slice(1), bg: selBg.slice(1) });
             });
-            mount.querySelectorAll('[data-pc-fix-fg]').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    const fIdx = Number(btn.dataset.pcFixFg);
-                    const bIdx = Number(btn.dataset.pcFixBg);
-                    const fixed = autoFixForegroundOklch(extState.pcColors[fIdx], extState.pcColors[bIdx], 4.6);
-                    extState.pcColors[fIdx] = fixed;
-                    if (App.UI && App.UI.showToast) App.UI.showToast(`Auto-fixed foreground to ${fixed} (WCAG AA+)`);
-                    renderAll();
-                });
+            document.getElementById('pc2CopyJsonBtn').addEventListener('click', () => {
+                handlers.onCopy(jsonReport(), 'Contrast JSON');
             });
-            document.getElementById('pcAddBtn').addEventListener('click', () => {
-                if (extState.pcColors.length >= 8) {
-                    if (App.UI && App.UI.showToast) App.UI.showToast('Maximum 8 colors in matrix', true);
-                    return;
-                }
-                extState.pcColors.push(hslToHex(Math.floor(Math.random() * 360), 70, 50));
-                renderAll();
-            });
-            document.getElementById('pcImportPins').addEventListener('click', () => {
-                const pins = (state.pinnedColors || []).slice(0, 8);
-                if (pins.length < 2) {
-                    if (App.UI && App.UI.showToast) App.UI.showToast('Pin at least 2 colors first to import your collection', true);
-                    return;
-                }
-                extState.pcColors = pins.map((p) => CM.computeBridgeColor(p.r12, p.g12, p.b12, p.codeBase, state.paper, 8).hex8);
-                renderAll();
+            document.getElementById('pc2OpenPalBtn').addEventListener('click', () => {
+                handlers.onOpenTool('palette-gen', { colors: cols.map((c) => c.slice(1)).join(',') });
             });
         };
 
@@ -3191,7 +3550,6 @@
         'color-wheel': renderColorWheel,
         'mesh-gradient': renderMeshGradient,
         'hue-test': renderHueTest,
-        'seasonal-analysis': renderSeasonalAnalysis,
         'chart-scales': renderChartScales,
         'css-filters': renderCssFilters,
         'color-names': renderColorNames,
@@ -3222,7 +3580,10 @@
         if (toolId === 'chart-scales') extState.csEnd = hx;
         if (toolId === 'css-filters') extState.cfHex = hx;
         if (toolId === 'color-names') extState.cnHex = hx;
-        if (toolId === 'palette-checker') extState.pcColors[2] = hx;
+        if (toolId === 'palette-checker') {
+            extState.pcColors[Math.min(2, Math.max(0, extState.pcColors.length - 1))] = hx;
+            extState.pcText = extState.pcColors.join(', ');
+        }
         if (toolId === 'tailwind-scale') extState.tsHex = hx;
     }
 

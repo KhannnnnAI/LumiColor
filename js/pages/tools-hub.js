@@ -130,14 +130,6 @@
             colorParam: null
         },
         {
-            id: 'seasonal-analysis',
-            title: 'Seasonal analysis',
-            desc: 'Discover your 12-season color palette (Soft Autumn, Deep Winter, Light Spring, and more).',
-            cats: ['play', 'match'],
-            img: 'assets/tools/color-analysis.Di5aWKJL.webp',
-            colorParam: null
-        },
-        {
             id: 'palette-gen',
             title: 'Palette generator',
             desc: 'Generate, lock, reorder, share, and export harmonious multi-color palettes.',
