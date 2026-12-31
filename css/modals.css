@@ -33,6 +33,7 @@
     overflow: hidden;
     box-shadow: 0 28px 72px rgba(0, 0, 0, 0.85);
     max-height: 92vh;
+    max-height: calc(100dvh - 24px - var(--sat) - var(--sab));
     display: flex;
     flex-direction: column;
 }
@@ -614,7 +615,34 @@
     color: var(--text-secondary);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 639px) {
+    .modal-overlay {
+        align-items: flex-end;
+        padding: var(--sat) 0 0;
+    }
+
+    .modal-card {
+        border-radius: 20px 20px 0 0;
+        border-bottom: none;
+        border-left: none;
+        border-right: none;
+        max-height: calc(100dvh - var(--sat) - 16px);
+    }
+
+    .modal-body {
+        padding: 16px max(16px, var(--sar)) calc(20px + var(--sab)) max(16px, var(--sal));
+    }
+
+    .modal-close-btn {
+        width: 40px;
+        height: 40px;
+        font-size: 16px;
+    }
+
+    .modal-split-preview {
+        min-height: 126px;
+    }
+
     .nearest-ref-grid,
     .contrast-grid,
     .harmony-grid,
@@ -622,12 +650,33 @@
         grid-template-columns: 1fr;
     }
 
+    .compare-topbar {
+        padding: calc(10px + var(--sat)) max(14px, var(--sar)) 10px max(14px, var(--sal));
+    }
+
     .compare-bars {
         flex-direction: column;
+        padding-bottom: var(--sab);
     }
 
     .compare-col {
-        min-height: 150px;
+        min-height: 140px;
+    }
+
+    .find-color-overlay {
+        align-items: flex-start;
+        padding: calc(12px + var(--sat)) max(10px, var(--sar)) 12px max(10px, var(--sal));
+    }
+
+    .find-color-card {
+        border-radius: 18px;
+        border: 1px solid #26262B;
+        padding: 18px 16px 12px;
+        max-height: calc(100dvh - var(--sat) - 24px);
+    }
+
+    .find-color-input {
+        font-size: 16px;
     }
 }
 
@@ -656,6 +705,7 @@
     flex-direction: column;
     gap: 14px;
     max-height: min(640px, calc(100vh - 56px));
+    max-height: min(640px, calc(100dvh - 56px - var(--sat) - var(--sab)));
 }
 
 .find-color-header {
@@ -870,15 +920,16 @@
     cursor: pointer;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 639px) {
     .find-color-overlay {
-        padding: 16px 12px;
+        align-items: flex-start;
+        padding: calc(12px + var(--sat)) max(10px, var(--sar)) 12px max(10px, var(--sal));
     }
 
     .find-color-card {
-        padding: 20px 18px 14px;
+        padding: 18px 16px 12px;
         border-radius: 18px;
-        max-height: calc(100vh - 32px);
+        max-height: calc(100dvh - var(--sat) - 24px);
     }
 
     .find-color-footer {

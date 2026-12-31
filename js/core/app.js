@@ -264,15 +264,47 @@
         vt.finished.then(cleanup, cleanup);
     }
 
+    function isMobileSheetViewport() {
+        return typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 639px)').matches;
+    }
+
+    function restoreToolsPanelHome() {
+        const panel = document.getElementById('toolsDropdownPanel');
+        const wrap = document.getElementById('toolsDropdownWrap');
+        if (panel && wrap && panel.parentElement !== wrap) {
+            wrap.appendChild(panel);
+        }
+        if (panel) panel.classList.remove('is-mobile-sheet');
+        const backdrop = document.getElementById('toolsSheetBackdrop');
+        if (backdrop) backdrop.classList.remove('is-open');
+        document.body.classList.remove('tools-sheet-open');
+    }
+
     function setToolsMenuOpen(isOpen) {
         const panel = document.getElementById('toolsDropdownPanel');
         const trigger = document.getElementById('btnToolsMenu');
+        const backdrop = document.getElementById('toolsSheetBackdrop');
         if (!panel || !trigger) return;
+
+        const useMobileSheet = isMobileSheetViewport();
 
         if (isOpen) {
             if (panel._closeTimer) {
                 clearTimeout(panel._closeTimer);
                 panel._closeTimer = null;
+            }
+            if (useMobileSheet) {
+                if (panel.parentElement !== document.body) {
+                    document.body.appendChild(panel);
+                }
+                panel.classList.add('is-mobile-sheet');
+                if (backdrop) {
+                    backdrop.classList.add('is-open');
+                    backdrop.setAttribute('aria-hidden', 'false');
+                }
+                document.body.classList.add('tools-sheet-open');
+            } else {
+                restoreToolsPanelHome();
             }
             panel.classList.remove('is-closing', 'hidden');
             trigger.classList.add('is-open');
@@ -282,7 +314,15 @@
 
         trigger.classList.remove('is-open');
         trigger.setAttribute('aria-expanded', 'false');
-        if (panel.classList.contains('hidden')) return;
+        if (backdrop) {
+            backdrop.classList.remove('is-open');
+            backdrop.setAttribute('aria-hidden', 'true');
+        }
+        document.body.classList.remove('tools-sheet-open');
+        if (panel.classList.contains('hidden')) {
+            restoreToolsPanelHome();
+            return;
+        }
 
         if (App.Motion && !App.Motion.isReduced()) {
             if (panel.classList.contains('is-closing')) return;
@@ -291,9 +331,11 @@
                 panel.classList.add('hidden');
                 panel.classList.remove('is-closing');
                 panel._closeTimer = null;
-            }, 145);
+                restoreToolsPanelHome();
+            }, 160);
         } else {
             panel.classList.add('hidden');
+            restoreToolsPanelHome();
         }
     }
 
@@ -581,9 +623,12 @@
         on('btnModePaint', 'click', () => { setToolsMenuOpen(false); openTool('paint'); });
         on('btnModeLinear', 'click', () => { setToolsMenuOpen(false); setMode('linear'); });
 
-        // Tools menu (2-column Browse / Create mega-menu)
+        // Tools menu (2-column Browse / Create mega-menu + Mobile Bottom Sheet)
         const btnToolsMenu = document.getElementById('btnToolsMenu');
         const toolsWrap = document.getElementById('toolsDropdownWrap');
+        const toolsPanel = document.getElementById('toolsDropdownPanel');
+        const toolsSheetBackdrop = document.getElementById('toolsSheetBackdrop');
+        const btnCloseToolsSheet = document.getElementById('btnCloseToolsSheet');
         if (btnToolsMenu && toolsWrap) {
             btnToolsMenu.addEventListener('click', (e) => {
                 e.stopPropagation();
@@ -591,18 +636,32 @@
                 setToolsMenuOpen(!isCurrentlyOpen);
             });
             document.addEventListener('click', (e) => {
-                if (!toolsWrap.contains(e.target)) {
+                const insideWrap = toolsWrap.contains(e.target);
+                const insidePanel = toolsPanel && toolsPanel.contains(e.target);
+                if (!insideWrap && !insidePanel) {
                     setToolsMenuOpen(false);
                 }
             });
+            if (toolsSheetBackdrop) {
+                toolsSheetBackdrop.addEventListener('click', () => setToolsMenuOpen(false));
+            }
+            if (btnCloseToolsSheet) {
+                btnCloseToolsSheet.addEventListener('click', () => setToolsMenuOpen(false));
+            }
+            window.addEventListener('resize', () => {
+                if (!isMobileSheetViewport() && toolsPanel && toolsPanel.classList.contains('is-mobile-sheet')) {
+                    setToolsMenuOpen(false);
+                }
+            }, { passive: true });
 
             // Bind Browse / Create / Footer items inside Tools mega-menu
-            toolsWrap.querySelectorAll('[data-tool-target]').forEach((btn) => {
+            const menuRoot = toolsPanel || toolsWrap;
+            menuRoot.querySelectorAll('[data-tool-target]').forEach((btn) => {
                 btn.addEventListener('click', () => {
                     openTool(btn.dataset.toolTarget, btn.dataset.convId || null);
                 });
             });
-            toolsWrap.querySelectorAll('[data-nav-mode]').forEach((btn) => {
+            menuRoot.querySelectorAll('[data-nav-mode]').forEach((btn) => {
                 btn.addEventListener('click', () => {
                     setToolsMenuOpen(false);
                     setMode(btn.dataset.navMode);

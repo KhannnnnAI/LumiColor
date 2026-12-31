@@ -867,10 +867,18 @@ html.theme-light .paint-dd-opt.is-active {
 .paint-brand-head-actions {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 10px 14px;
     flex-wrap: wrap;
     justify-content: flex-end;
-    flex-shrink: 0;
+    max-width: 100%;
+    min-width: 0;
+}
+
+@media (max-width: 640px) {
+    .paint-brand-head-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
 }
 
 .paint-dd-menu-right {
@@ -1766,11 +1774,11 @@ body.backdrop-dark .paint-card-swatch-wrap {
     .paint-hero-wrap,
     .paint-toolbar,
     .paint-container {
-        padding-left: 16px;
-        padding-right: 16px;
+        padding-left: max(var(--gutter), var(--sal));
+        padding-right: max(var(--gutter), var(--sar));
     }
     .paint-hero-content {
-        padding: 36px 22px 64px;
+        padding: 32px 20px 56px;
     }
     .paint-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));

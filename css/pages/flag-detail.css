@@ -797,8 +797,8 @@ body.backdrop-light .fd-more-pill {
 
     .fd-hero-inner,
     .fd-container {
-        padding-left: 16px;
-        padding-right: 16px;
+        padding-left: max(var(--gutter), var(--sal));
+        padding-right: max(var(--gutter), var(--sar));
     }
 
     .fd-wind-slider {

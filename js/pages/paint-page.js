@@ -522,10 +522,10 @@
             <div class="paint-hero-wrap">
                 <section id="paintHeroSection" class="paint-hero" aria-label="Paint color collection">
                     <div class="paint-hero-frame">
-                        <img id="paintHeroImg" src="${activeRoom.img}" alt="${escapeHtml(activeRoom.alt)}" class="paint-hero-bg">
+                        <img id="paintHeroImg" src="${activeRoom.img}" alt="${escapeHtml(activeRoom.alt)}" class="paint-hero-bg" fetchpriority="high" decoding="async">
                         <div id="paintHeroWallLayer" class="paint-hero-wall-layer paint-hero-wall-current" aria-hidden="true"></div>
                         <div id="paintHeroWallPeel" class="paint-hero-wall-layer paint-hero-wall-peel" aria-hidden="true" hidden></div>
-                        <img id="paintHeroFgImg" src="${activeRoom.fg || 'assets/images/rooms/paint-hero-fg.png?v=1'}" alt="" class="paint-hero-fg ${activeRoom.fg ? '' : 'hidden'}" aria-hidden="true">
+                        <img id="paintHeroFgImg" src="${activeRoom.fg || 'assets/images/rooms/paint-hero-fg.png?v=1'}" alt="" class="paint-hero-fg ${activeRoom.fg ? '' : 'hidden'}" aria-hidden="true" decoding="async">
                     </div>
                     <div class="paint-hero-scrim" aria-hidden="true"></div>
 
@@ -552,7 +552,7 @@
                             <div id="paintRoomMenu" class="paint-room-menu hidden" role="listbox" aria-label="Select room preview">
                                 ${ROOM_SCENES.map((r) => `
                                     <button type="button" class="paint-room-option ${r.id === activeRoom.id ? 'is-active' : ''}" role="option" aria-selected="${r.id === activeRoom.id}" data-room-opt="${r.id}">
-                                        <img src="${r.img}" alt="" class="paint-room-thumb" aria-hidden="true">
+                                        <img src="${r.img}" alt="" class="paint-room-thumb" aria-hidden="true" loading="lazy" decoding="async">
                                         <span class="paint-room-meta">
                                             <strong>${escapeHtml(r.label)}</strong>
                                             <small>${escapeHtml(r.desc)}</small>
@@ -750,7 +750,7 @@
 
             <!-- Hero Lightbox Modal -->
             <div id="paintHeroLightbox" class="modal-overlay paint-hero-lightbox" role="dialog" aria-modal="true" aria-label="Room paint preview image" aria-hidden="true">
-                <img src="assets/images/rooms/paint-hero.jpg" alt="Minimalist dining room preview illustrating paint color">
+                <img src="assets/images/rooms/paint-hero.jpg" alt="Minimalist dining room preview illustrating paint color" loading="lazy" decoding="async">
             </div>
         `;
 

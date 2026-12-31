@@ -481,7 +481,24 @@
             handlers.onOpenTool('contrast');
         });
 
-        // Helper dùng bảng chọn màu tùy chỉnh của LumiColor (không dùng popup gốc hệ điều hành)
+        // Helper dùng bảng chọn màu tùy chỉnh của LumiColor (lazy-load tools-suite.js khi người dùng thực sự mở popover)
+        let _toolsSuitePromise = null;
+        const ensureToolsPopover = () => {
+            if (App.ToolsSuite && App.ToolsSuite.openColorPopover) {
+                return Promise.resolve(App.ToolsSuite.openColorPopover);
+            }
+            if (!_toolsSuitePromise) {
+                _toolsSuitePromise = new Promise((resolve, reject) => {
+                    const s = document.createElement('script');
+                    s.src = 'js/pages/tools-suite.js';
+                    s.defer = true;
+                    s.onload = () => resolve(App.ToolsSuite && App.ToolsSuite.openColorPopover ? App.ToolsSuite.openColorPopover : null);
+                    s.onerror = reject;
+                    document.head.appendChild(s);
+                });
+            }
+            return _toolsSuitePromise;
+        };
         const setWellColor = (btn, hex) => {
             const clean = String(hex || '#09EAEC').toUpperCase();
             btn.dataset.hsHex = clean;
@@ -490,12 +507,14 @@
         const bindWellPopover = (btn, onPick) => {
             btn.addEventListener('click', () => {
                 const current = btn.dataset.hsHex || '#09EAEC';
-                if (App.ToolsSuite && App.ToolsSuite.openColorPopover) {
-                    App.ToolsSuite.openColorPopover(btn, current, (newHex) => {
-                        setWellColor(btn, newHex);
-                        onPick(String(newHex).toUpperCase());
-                    });
-                }
+                ensureToolsPopover().then((openPop) => {
+                    if (openPop) {
+                        openPop(btn, current, (newHex) => {
+                            setWellColor(btn, newHex);
+                            onPick(String(newHex).toUpperCase());
+                        });
+                    }
+                }).catch(() => {});
             });
         };
 

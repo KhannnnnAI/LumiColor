@@ -2899,8 +2899,11 @@ body.backdrop-light .pk-page-shell {
 
 .pk-top-actions {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 14px;
+    gap: 8px 12px;
+    max-width: 100%;
+    min-width: 0;
 }
 
 .pk-top-btn {
@@ -6510,14 +6513,14 @@ body.backdrop-light .mx-page-shell {
 }
 
 @media (max-width: 680px) {
-    .tools-mega-menu {
+    .tools-mega-menu:not(.is-mobile-sheet) {
         position: fixed;
-        top: 110px;
-        left: 10px;
-        right: 10px;
+        top: calc(var(--header-h) + 8px);
+        left: max(10px, var(--sal));
+        right: max(10px, var(--sar));
         width: auto;
         transform: none;
-        max-height: calc(100vh - 125px);
+        max-height: calc(100dvh - var(--header-h) - var(--sab) - 20px);
         overflow-y: auto;
     }
 
@@ -7343,14 +7346,26 @@ body.backdrop-light .mx-page-shell {
 }
 
 @media (max-width: 680px) {
+    .ral-hero-banner {
+        overflow: hidden;
+    }
+
     .ral-hero-title {
-        font-size: 36px;
+        font-size: clamp(28px, 9vw, 36px);
+    }
+
+    .ral-hero-fan-wrap {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        overflow: hidden;
     }
 
     .rc-fan-stage {
         transform: scale(0.62);
         transform-origin: center bottom;
         margin-top: -80px;
+        flex-shrink: 0;
     }
 
     .ral-grid-6 {
@@ -7369,6 +7384,20 @@ body.backdrop-light .mx-page-shell {
     .ral-list-code,
     .ral-list-rgb {
         display: none;
+    }
+}
+
+@media (max-width: 420px) {
+    .rc-fan-stage {
+        transform: scale(0.54);
+        margin-top: -102px;
+    }
+}
+
+@media (max-width: 359px) {
+    .rc-fan-stage {
+        transform: scale(0.46);
+        margin-top: -124px;
     }
 }
 
@@ -8141,8 +8170,11 @@ body.backdrop-light .mx-page-shell {
 
 .pt-ink-chips {
     display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
     align-items: center;
-    gap: 14px;
+    gap: 8px 14px;
+    max-width: 100%;
 }
 
 .pt-ink-chip {
@@ -8265,8 +8297,11 @@ body.backdrop-light .mx-page-shell {
 
 .pt-toolbar-right {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 14px;
+    gap: 10px 14px;
+    max-width: 100%;
+    min-width: 0;
 }
 
 /* Custom Filter Dropdown (thay thế hoàn toàn native <select> xấu trên PT Colors) */
@@ -8279,7 +8314,7 @@ body.backdrop-light .mx-page-shell {
 
 .pt-filter-trigger {
     height: 46px;
-    min-width: 196px;
+    min-width: min(196px, 100%);
     max-width: 100%;
     padding: 0 14px 0 14px;
     border-radius: 10px;
@@ -8832,7 +8867,12 @@ body.backdrop-light .mx-page-shell {
 
 @media (max-width: 640px) {
     .pt-hero-title {
-        font-size: 56px;
+        font-size: clamp(38px, 12vw, 56px);
+    }
+
+    .pt-hero-right {
+        height: auto;
+        min-height: 200px;
     }
 
     .pt-ink-bar {
@@ -8845,7 +8885,7 @@ body.backdrop-light .mx-page-shell {
     .pt-filter-menu {
         left: 0;
         right: auto;
-        width: min(356px, calc(100vw - 32px));
+        width: min(356px, calc(100vw - 48px));
         transform-origin: top left;
     }
 
@@ -12649,12 +12689,14 @@ html:has(body.page-family.backdrop-dark) {
 .fh-mode-group,
 .fh-paper-group {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
     padding: 4px;
     border-radius: 12px;
     border: 1px solid #26262B;
     background: #16161A;
     gap: 3px;
+    max-width: 100%;
 }
 
 .fh-bit-btn,
@@ -14375,19 +14417,34 @@ html:has(body.page-linear.backdrop-dark) {
 /* 2-col Studio Deck */
 .fs-deck {
     display: grid;
-    grid-template-columns: minmax(0, 1.18fr) minmax(420px, 1fr);
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
     gap: 32px;
     align-items: stretch;
 }
 
+@media (max-width: 960px) {
+    .fs-deck {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+    }
+}
+
 .fs-live-card {
     display: grid;
-    grid-template-columns: minmax(0, 1.9fr) minmax(150px, 0.85fr);
+    grid-template-columns: minmax(0, 1.9fr) minmax(130px, 0.85fr);
     border-radius: 22px;
     overflow: hidden;
     min-height: 312px;
+    max-width: 100%;
     border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: 0 24px 56px rgba(0, 0, 0, 0.36);
+}
+
+@media (max-width: 539px) {
+    .fs-live-card {
+        grid-template-columns: minmax(0, 1fr);
+        min-height: auto;
+    }
 }
 
 .fs-live-rgb {
@@ -14396,14 +14453,16 @@ html:has(body.page-linear.backdrop-dark) {
     flex-direction: column;
     justify-content: space-between;
     gap: 16px;
+    min-width: 0;
     transition: background 0.12s ease;
 }
 
 .fs-live-top {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px 10px;
 }
 
 .fs-live-tag {
@@ -14424,11 +14483,12 @@ html:has(body.page-linear.backdrop-dark) {
 }
 
 .fs-live-hex {
-    font-size: clamp(40px, 4.2vw, 62px);
+    font-size: clamp(32px, 4.2vw, 62px);
     line-height: 1;
     font-weight: 800;
     letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
 }
 
 .fs-live-hex12 {
@@ -14644,8 +14704,20 @@ html:has(body.page-linear.backdrop-dark) {
 .fs-step-wrap,
 .fs-jump-form {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.fs-seg {
+    flex-wrap: wrap;
+    max-width: 100%;
+}
+
+.fs-seg .seg-btn {
+    padding: 5px 8px;
 }
 
 .fs-ctrl-lbl {
@@ -14721,19 +14793,23 @@ body.page-linear .chip-rgb {
 
 @media (max-width: 1180px) {
     .fs-deck {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
 @media (max-width: 680px) {
     .fs-shell,
     .fs-spread-wrap > .container {
-        padding-left: 16px;
-        padding-right: 16px;
+        padding-left: max(var(--gutter), var(--sal));
+        padding-right: max(var(--gutter), var(--sar));
     }
 
     .fs-live-card {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fs-live-rgb {
+        padding: 18px 16px 20px;
     }
 }
 

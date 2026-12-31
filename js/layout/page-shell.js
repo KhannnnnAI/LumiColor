@@ -40,6 +40,17 @@
                     </button>
 
                     <div id="toolsDropdownPanel" class="tools-mega-menu hidden" role="region" aria-label="${t('nav.toolsRegionAria')}">
+                        <div class="tools-sheet-head">
+                            <span class="tools-sheet-handle" aria-hidden="true"></span>
+                            <div class="tools-sheet-head-row">
+                                <span class="tools-sheet-title">${t('nav.tools')}</span>
+                                <button id="btnCloseToolsSheet" type="button" class="tools-sheet-close" aria-label="${t('common.close')}">
+                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M18 6L6 18M6 6l12 12"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
                         <div class="tools-mega-cols">
                             <div class="tools-mega-col">
                                 <div class="tools-col-heading">${t('nav.browseHeading')}</div>
@@ -145,6 +156,13 @@
                         <span class="header-kbd" title="${t('nav.searchShortcutTitle')}">⌘K</span>
                     </div>
                 </form>
+
+                <button id="btnHeaderSearchMobile" type="button" class="header-icon-btn header-search-mobile-btn" title="${t('nav.searchAria')}" aria-label="${t('nav.searchAria')}">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7.5"/>
+                        <path d="M20 20l-3.8-3.8"/>
+                    </svg>
+                </button>
 
                 <button id="btnHeaderFavorites" type="button" class="header-icon-btn" title="${t('nav.favoritesTitle')}" aria-label="${t('nav.favoritesAria')}">
                     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1325,8 +1343,8 @@
                 <!-- Column 1: Brand, description, quick search & interactive swatch bar -->
                 <div class="lumi-footer-brand">
                     <a href="index.html" class="lumi-footer-logo" aria-label="${t('nav.brandAria')}">
-                        <img src="assets/brand/lumi-logo-horizontal.svg?v=5" alt="LUMI COLORS" class="logo-for-dark" height="32">
-                        <img src="assets/brand/lumi-logo-horizontal-dark.svg?v=1" alt="LUMI COLORS" class="logo-for-light" height="32">
+                        <img src="assets/brand/lumi-logo-horizontal.svg?v=5" alt="LUMI COLORS" class="logo-for-dark" height="32" loading="lazy" decoding="async">
+                        <img src="assets/brand/lumi-logo-horizontal-dark.svg?v=1" alt="LUMI COLORS" class="logo-for-light" height="32" loading="lazy" decoding="async">
                     </a>
                     <p class="lumi-footer-tagline">${t('common.tagline')}</p>
                     <p class="lumi-footer-desc">${t('footer.desc')}</p>
@@ -1464,12 +1482,57 @@
         }
     }
 
+    function syncShellMetrics() {
+        const root = document.documentElement;
+        if (!root) return;
+        const header = document.querySelector('header.top-bar');
+        if (header) {
+            const hh = Math.ceil(header.getBoundingClientRect().height);
+            if (hh > 0) root.style.setProperty('--header-h', `${hh}px`);
+        }
+        const tray = document.getElementById('pinnedTray');
+        if (tray) {
+            const th = Math.ceil(tray.getBoundingClientRect().height);
+            if (th >= 0) root.style.setProperty('--tray-h', `${th}px`);
+        }
+    }
+
+    function bindResponsiveShell() {
+        const mobileSearchBtn = document.getElementById('btnHeaderSearchMobile');
+        if (mobileSearchBtn && !mobileSearchBtn._bound) {
+            mobileSearchBtn._bound = true;
+            mobileSearchBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                ColorSearch.open('');
+            });
+        }
+
+        syncShellMetrics();
+        if (typeof ResizeObserver === 'function') {
+            const ro = new ResizeObserver(() => syncShellMetrics());
+            const header = document.querySelector('header.top-bar');
+            const tray = document.getElementById('pinnedTray');
+            if (header) ro.observe(header);
+            if (tray) ro.observe(tray);
+        }
+        global.addEventListener('resize', syncShellMetrics, { passive: true });
+        global.addEventListener('orientationchange', () => {
+            setTimeout(syncShellMetrics, 120);
+        }, { passive: true });
+    }
+
     function mount() {
         const body = document.body;
         if (!body) return;
 
         if (!document.querySelector('header.top-bar')) {
             body.insertAdjacentHTML('afterbegin', buildHeaderHtml());
+        }
+        if (!document.getElementById('toolsSheetBackdrop')) {
+            const header = document.querySelector('header.top-bar');
+            if (header) {
+                header.insertAdjacentHTML('afterend', '<div id="toolsSheetBackdrop" class="tools-sheet-backdrop" aria-hidden="true"></div>');
+            }
         }
         if (!document.getElementById('lumiSiteFooter')) {
             body.insertAdjacentHTML('beforeend', buildSiteFooterHtml());
@@ -1482,10 +1545,12 @@
         }
         ColorSearch.bindEvents();
         bindSiteFooter();
+        bindResponsiveShell();
     }
 
     App.ColorSearch = ColorSearch;
     App.PageShell = {
-        mount
+        mount,
+        syncShellMetrics
     };
 })(window);

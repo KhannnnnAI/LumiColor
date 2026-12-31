@@ -1067,7 +1067,7 @@
         const trigger = document.getElementById('flagsCountryTrigger');
         if (trigger) {
             trigger.innerHTML = `
-                <img class="flags-hero-flag-img" src="${flagSrc(c.code)}" alt="${esc(c.name)} flag" draggable="false">
+                <img class="flags-hero-flag-img" src="${flagSrc(c.code)}" alt="${esc(c.name)} flag" draggable="false" fetchpriority="high" decoding="async">
                 <span>${esc(c.name)}</span>
                 ${ICON_CHEVRON}
             `;
@@ -1133,7 +1133,7 @@
         const matches = COUNTRIES.filter((c) => !q || norm(`${c.name} ${c.code} ${c.capital}`).includes(q));
         list.innerHTML = matches.map((c) => `
             <button type="button" class="flags-dd-item ${c.code === fs.selectedCode ? 'is-active' : ''}" data-dd-code="${c.code}">
-                <img src="${flagSrc(c.code)}" alt="" loading="lazy" draggable="false">
+                <img src="${flagSrc(c.code)}" alt="" loading="lazy" decoding="async" draggable="false">
                 <span class="flags-dd-item-name">${esc(c.name)}</span>
                 <span class="flags-dd-item-region">${esc(c.code.toUpperCase())}</span>
             </button>
@@ -1333,7 +1333,7 @@
             <div class="flags-row-wrap ${expanded ? 'is-expanded' : ''}" data-row-code="${c.code}" role="listitem">
                 <div class="flags-row">
                     <button type="button" class="flags-row-id" data-focus-code="${c.code}" title="Focus ${esc(c.name)} on globe">
-                        <img class="flags-row-thumb" src="${flagSrc(c.code)}" alt="${esc(c.name)} flag" loading="lazy" draggable="false">
+                        <img class="flags-row-thumb" src="${flagSrc(c.code)}" alt="${esc(c.name)} flag" loading="lazy" decoding="async" draggable="false">
                         <div class="flags-row-text">
                             <div class="flags-row-name">${esc(c.name)}</div>
                             <div class="flags-row-region">${esc(c.displayRegion)}</div>
@@ -1404,7 +1404,7 @@
                 <div class="flags-guides-grid">
                     ${g.items.map((c) => `
                         <button type="button" class="flags-guide-pill" data-guide-code="${c.code}">
-                            <img src="${flagSrc(c.code)}" alt="" loading="lazy" draggable="false">
+                            <img src="${flagSrc(c.code)}" alt="" loading="lazy" decoding="async" draggable="false">
                             <span>${esc(c.name)}</span>
                         </button>
                     `).join('')}

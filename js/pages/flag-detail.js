@@ -847,7 +847,7 @@
                 <div class="fd-more-row">
                     ${moreList.map((mc) => `
                         <a class="fd-more-pill" href="flag.html?code=${mc.code}">
-                            <img src="assets/flags/${mc.code}.svg" alt="${esc(mc.name)} flag" draggable="false">
+                            <img src="assets/flags/${mc.code}.svg" alt="${esc(mc.name)} flag" loading="lazy" decoding="async" draggable="false">
                             <span>${esc(mc.name)}</span>
                         </a>
                     `).join('')}

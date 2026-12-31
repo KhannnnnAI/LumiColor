@@ -791,6 +791,8 @@ body:has(#panelHomeStudio:not(.hidden)):has(#pinnedTray:not(.hidden)) {
 
 .hs2-range {
     flex: 1;
+    min-width: 0;
+    width: 100%;
     -webkit-appearance: none;
     appearance: none;
     height: 6px;
@@ -1248,12 +1250,12 @@ body:has(#panelHomeStudio:not(.hidden)):has(#pinnedTray:not(.hidden)) {
 
 @media (max-width: 680px) {
     .hs2-shell {
-        padding: 0 16px 72px;
+        padding: 0 max(var(--gutter), var(--sal)) 64px;
     }
 
     .hs2-hero {
-        min-height: 320px;
-        padding: 40px 24px 10px;
+        min-height: 300px;
+        padding: 36px 20px 10px;
     }
 
     .hs2-ribbons {
@@ -1261,12 +1263,12 @@ body:has(#panelHomeStudio:not(.hidden)):has(#pinnedTray:not(.hidden)) {
     }
 
     .hs2-jump-meta {
-        margin: 22px 0 0;
+        margin: 20px 0 0;
     }
 
     .hs2-jump-strip {
-        grid-template-columns: repeat(13, minmax(0, 1fr));
-        gap: 2px;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 6px;
     }
 
     .hs2-catalog-grid,
@@ -1276,18 +1278,30 @@ body:has(#panelHomeStudio:not(.hidden)):has(#pinnedTray:not(.hidden)) {
     }
 
     .hs2-deck-stage {
-        width: 300px;
-        height: 260px;
+        width: min(300px, calc(100vw - 44px));
+        height: 250px;
+        max-width: 100%;
     }
 
     .hs2-deck-card {
-        width: 96px;
-        height: 214px;
-        margin-left: -48px;
-        bottom: 18px;
+        width: clamp(78px, 25vw, 96px);
+        height: clamp(180px, 54vw, 214px);
+        margin-left: calc(clamp(78px, 25vw, 96px) * -0.5);
+        bottom: 16px;
     }
 
     .hs2-deck-rivet {
-        bottom: 33px;
+        bottom: 30px;
+    }
+}
+
+@media (max-width: 359px) {
+    .hs2-hero {
+        padding: 28px 14px 8px;
+    }
+
+    .hs2-jump-strip {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 5px;
     }
 }

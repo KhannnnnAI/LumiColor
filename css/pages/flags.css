@@ -1782,8 +1782,8 @@ body.backdrop-light .flags-guide-kv strong {
 
     .flags-hero-inner,
     .flags-container {
-        padding-left: 16px;
-        padding-right: 16px;
+        padding-left: max(var(--gutter), var(--sal));
+        padding-right: max(var(--gutter), var(--sar));
     }
 
     .flags-row {
