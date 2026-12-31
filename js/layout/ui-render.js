@@ -249,15 +249,20 @@
 
                 const detailLink = byId('fsDetailLink');
                 if (detailLink) {
-                    const qs = new URLSearchParams({
-                        hex: live.hex8.replace('#', ''),
-                        name: `${activeBits}B-${(live.bitIndex % 99999n).toString().padStart(5, '0')} ${state.paper}`,
-                        r12: String(live.r12),
-                        g12: String(live.g12),
-                        b12: String(live.b12),
-                        bits: String(activeBits)
-                    });
-                    detailLink.href = `color.html?${qs.toString()}`;
+                    const liveName = `${activeBits}B-${(live.bitIndex % 99999n).toString().padStart(5, '0')} ${state.paper}`;
+                    if (App.Routes && App.Routes.getUrlForColorDetail) {
+                        detailLink.href = App.Routes.getUrlForColorDetail(live, { name: liveName, bits: activeBits });
+                    } else {
+                        const qs = new URLSearchParams({
+                            hex: live.hex8.replace('#', ''),
+                            name: liveName,
+                            r12: String(live.r12),
+                            g12: String(live.g12),
+                            b12: String(live.b12),
+                            bits: String(activeBits)
+                        });
+                        detailLink.href = `color.html?${qs.toString()}`;
+                    }
                 }
 
                 document.querySelectorAll('#fsBitGroup [data-fs-bit]').forEach((b) => {
@@ -476,39 +481,26 @@
 
             applySolidBg(chipEl.querySelector('.chip-solid'), c);
 
-            chipEl.addEventListener('click', () => {
-                if (!c.isStandardRef && (state.mode === 'family' || state.mode === 'linear')) {
-                    const qs = new URLSearchParams({
-                        hex: c.hex8.replace('#', ''),
-                        name: `${c.codeBase} ${solidSuffix}`,
-                        r12: String(c.r12),
-                        g12: String(c.g12),
-                        b12: String(c.b12),
-                        bits: String(c.bits)
+            const openChipDetail = () => {
+                if (App.Routes && App.Routes.openColorDetail) {
+                    const ptSource = state.mode === 'standard'
+                        ? 'standard'
+                        : (state.mode === 'graphic' ? 'graphic' : undefined);
+                    App.Routes.openColorDetail(c, {
+                        name: titleLabel,
+                        fam: (state.mode === 'family' && state.familyId) ? state.familyId : undefined,
+                        bits: c.bits,
+                        ptSource
                     });
-                    if (state.mode === 'family' && state.familyId) qs.set('fam', state.familyId);
-                    global.location.href = `color.html?${qs.toString()}`;
                     return;
                 }
                 handlers.onOpenInspector(c);
-            });
+            };
+            chipEl.addEventListener('click', openChipDetail);
             chipEl.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    if (!c.isStandardRef && (state.mode === 'family' || state.mode === 'linear')) {
-                        const qs = new URLSearchParams({
-                            hex: c.hex8.replace('#', ''),
-                            name: `${c.codeBase} ${solidSuffix}`,
-                            r12: String(c.r12),
-                            g12: String(c.g12),
-                            b12: String(c.b12),
-                            bits: String(c.bits)
-                        });
-                        if (state.mode === 'family' && state.familyId) qs.set('fam', state.familyId);
-                        global.location.href = `color.html?${qs.toString()}`;
-                        return;
-                    }
-                    handlers.onOpenInspector(c);
+                    openChipDetail();
                 }
             });
 
@@ -564,10 +556,21 @@
                 <span>${c.hex8}</span>
                 <button type="button" class="pin-remove" aria-label="Unpin ${c.codeBase}" title="Unpin">✕</button>
             `;
-            chip.addEventListener('click', () => handlers.onOpenInspector(c));
+            chip.addEventListener('click', () => {
+                if (App.Routes && App.Routes.openColorDetail) {
+                    App.Routes.openColorDetail(c);
+                } else if (handlers && handlers.onOpenInspector) {
+                    handlers.onOpenInspector(c);
+                }
+            });
             chip.querySelector('.pin-remove').addEventListener('click', (e) => {
                 e.stopPropagation();
-                handlers.onTogglePin(p);
+                if (handlers && handlers.onTogglePin) {
+                    handlers.onTogglePin(p);
+                } else if (App.State && App.State.togglePin) {
+                    App.State.togglePin(p);
+                    renderPinnedTray(state, handlers);
+                }
             });
             list.appendChild(chip);
         });
@@ -1276,6 +1279,10 @@
             btn.addEventListener('click', () => {
                 const it = popList[Number(btn.dataset.fdPop)];
                 if (!it) return;
+                if (App.Routes && App.Routes.openColorDetail) {
+                    App.Routes.openColorDetail(it.hex, { name: it.name, fam: fam.id, bits: activeBits });
+                    return;
+                }
                 const qs = new URLSearchParams({
                     hex: it.hex.replace('#', ''),
                     name: it.name,
@@ -1289,11 +1296,27 @@
         host.querySelectorAll('[data-fd-std]').forEach((btn) => {
             btn.addEventListener('click', () => {
                 const it = visibleStd[Number(btn.dataset.fdStd)];
-                if (!it || !handlers || !handlers.onOpenInspector) return;
+                if (!it) return;
+                if ((it.source === 'pt-gfx' || it.source === 'pt-std') && App.Routes && App.Routes.getUrlForPtColor) {
+                    const src = it.source === 'pt-std' ? 'standard' : 'graphic';
+                    App.Routes.navigate(App.Routes.getUrlForPtColor(it.name, src));
+                    return;
+                }
+                if (it.source === 'ral' && App.Routes && App.Routes.getUrlForRalColor) {
+                    const ralNum = String(it.sub || it.name || '').replace(/^ral\s*/i, '').trim();
+                    if (/^\d{4}$/.test(ralNum)) {
+                        App.Routes.navigate(App.Routes.getUrlForRalColor(ralNum));
+                        return;
+                    }
+                }
                 const comp = computeBridgeColor(it.r12, it.g12, it.b12, it.name, state.paper, activeBits);
                 comp.toneVi = it.sub;
                 comp.isStandardRef = true;
-                handlers.onOpenInspector(comp);
+                if (App.Routes && App.Routes.openColorDetail) {
+                    App.Routes.openColorDetail(comp, { name: it.name, fam: fam.id, bits: activeBits });
+                    return;
+                }
+                if (handlers && handlers.onOpenInspector) handlers.onOpenInspector(comp);
             });
         });
 
@@ -1552,6 +1575,10 @@
                 const d = cardsData.find((x) => x.fam.id === btn.dataset.fhFam);
                 const sw = d && d.swatches[Number(btn.dataset.fhSw)];
                 if (!sw) return;
+                if (App.Routes && App.Routes.openColorDetail) {
+                    App.Routes.openColorDetail(sw, { fam: d.fam.id, bits: activeBits });
+                    return;
+                }
                 const qs = new URLSearchParams({
                     hex: sw.hex8.replace('#', ''),
                     fam: d.fam.id,
@@ -1569,6 +1596,10 @@
                 e.stopPropagation();
                 const sw = rainbowSwatches[Number(btn.dataset.fhRainbow)];
                 if (!sw) return;
+                if (App.Routes && App.Routes.openColorDetail) {
+                    App.Routes.openColorDetail(sw, { bits: activeBits });
+                    return;
+                }
                 const qs = new URLSearchParams({
                     hex: sw.hex8.replace('#', ''),
                     r12: String(sw.r12),

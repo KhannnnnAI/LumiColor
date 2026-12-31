@@ -1075,14 +1075,22 @@
 
         const sw = document.getElementById('flagsHeroSwatches');
         if (sw) {
-            sw.innerHTML = c.colors.map((hx) => `
-                <button type="button" class="flags-hero-swatch-chip" data-copy-hex="${hx}" title="Click to copy ${hx}">
+            sw.innerHTML = c.colors.map((hx, idx) => {
+                const cname = getColorDisplayName(hx, c.code, idx);
+                return `
+                <button type="button" class="flags-hero-swatch-chip" data-detail-hex="${hx}" data-detail-name="${esc(cname)}" title="View color details for ${esc(cname)} (${hx})">
                     <span class="flags-swatch-dot" style="background:${hx};"></span>
                     <span>${hx}</span>
-                </button>
-            `).join('');
-            sw.querySelectorAll('[data-copy-hex]').forEach((btn) => {
-                btn.addEventListener('click', () => copyVal(btn.dataset.copyHex, 'HEX'));
+                </button>`;
+            }).join('');
+            sw.querySelectorAll('[data-detail-hex]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    if (App.Routes && App.Routes.openColorDetail) {
+                        App.Routes.openColorDetail(btn.dataset.detailHex, { name: btn.dataset.detailName, bits: 8 });
+                        return;
+                    }
+                    global.location.href = `color.html?hex=${btn.dataset.detailHex.slice(1)}&name=${encodeURIComponent(btn.dataset.detailName)}&bits=8`;
+                });
             });
         }
 
@@ -1323,11 +1331,13 @@
 
         listEl.innerHTML = filtered.map((c) => {
             const expanded = fs.expandedCode === c.code;
-            const segs = c.colors.map((hx) => `
-                <button type="button" class="flags-strip-seg" data-copy-hex="${hx}" style="background:${hx};color:${inkOnHex(hx)};" title="Copy ${hx}">
+            const segs = c.colors.map((hx, idx) => {
+                const cname = getColorDisplayName(hx, c.code, idx);
+                return `
+                <button type="button" class="flags-strip-seg" data-detail-hex="${hx}" data-detail-name="${esc(cname)}" style="background:${hx};color:${inkOnHex(hx)};" title="View color details for ${esc(cname)} (${hx})">
                     <span>${hx}</span>
-                </button>
-            `).join('');
+                </button>`;
+            }).join('');
 
             return `
             <div class="flags-row-wrap ${expanded ? 'is-expanded' : ''}" data-row-code="${c.code}" role="listitem">
@@ -1350,10 +1360,14 @@
             </div>`;
         }).join('');
 
-        listEl.querySelectorAll('[data-copy-hex]').forEach((btn) => {
+        listEl.querySelectorAll('[data-detail-hex]').forEach((btn) => {
             btn.addEventListener('click', (e) => {
                 e.stopPropagation();
-                copyVal(btn.dataset.copyHex, 'HEX');
+                if (App.Routes && App.Routes.openColorDetail) {
+                    App.Routes.openColorDetail(btn.dataset.detailHex, { name: btn.dataset.detailName, bits: 8 });
+                    return;
+                }
+                global.location.href = `color.html?hex=${btn.dataset.detailHex.slice(1)}&name=${encodeURIComponent(btn.dataset.detailName)}&bits=8`;
             });
         });
 
@@ -1789,10 +1803,19 @@
         document.getElementById('flagsFlyHeadSub').textContent = `${c.displayRegion} · Ratio ${c.ratio} · ${c.colors.join(' · ')}`;
 
         const pal = document.getElementById('flagsFlyPalette');
-        pal.innerHTML = c.colors.map((hx) => `
-            <button type="button" style="background:${hx};color:${inkOnHex(hx)};" data-copy-val="${hx}" data-copy-lbl="HEX">${hx}</button>
-        `).join('');
-        bindCardActions(pal);
+        pal.innerHTML = c.colors.map((hx, idx) => {
+            const cname = getColorDisplayName(hx, c.code, idx);
+            return `<button type="button" style="background:${hx};color:${inkOnHex(hx)};" data-fly-detail-hex="${hx}" data-fly-detail-name="${esc(cname)}" title="View color details for ${esc(cname)} (${hx})">${hx}</button>`;
+        }).join('');
+        pal.querySelectorAll('[data-fly-detail-hex]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                if (App.Routes && App.Routes.openColorDetail) {
+                    App.Routes.openColorDetail(btn.dataset.flyDetailHex, { name: btn.dataset.flyDetailName, bits: 8 });
+                    return;
+                }
+                global.location.href = `color.html?hex=${btn.dataset.flyDetailHex.slice(1)}&name=${encodeURIComponent(btn.dataset.flyDetailName)}&bits=8`;
+            });
+        });
 
         modal.classList.add('open');
         loadFlagImg(c.code);

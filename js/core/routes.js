@@ -144,6 +144,99 @@
         return appendQueryParams('standards.html?tab=tailwind', { token: clean });
     }
 
+    function normalizeHex6(raw) {
+        const clean = String(raw || '').trim().replace(/^#/, '');
+        if (/^[0-9a-fA-F]{3}$/.test(clean)) {
+            return (clean[0] + clean[0] + clean[1] + clean[1] + clean[2] + clean[2]).toUpperCase();
+        }
+        if (/^[0-9a-fA-F]{6}$/.test(clean)) {
+            return clean.toUpperCase();
+        }
+        return '22C55E';
+    }
+
+    function resolvePtSource(code, explicitSource) {
+        if (explicitSource === 'standard' || explicitSource === 'coty' || explicitSource === 'graphic') {
+            return explicitSource;
+        }
+        const clean = String(code || '').trim();
+        if (/\d{2}\s*[·\-]\s*\d{4}/.test(clean)) return 'standard';
+        if (App.StandardPalette && typeof App.StandardPalette.findByCode === 'function' && App.StandardPalette.findByCode(clean)) {
+            return 'standard';
+        }
+        return 'graphic';
+    }
+
+    function getUrlForColorDetail(colorOrHex, options) {
+        const opts = options && typeof options === 'object' ? options : {};
+        const isObj = colorOrHex && typeof colorOrHex === 'object';
+        const rawHex = isObj
+            ? (opts.hex || colorOrHex.hex8 || colorOrHex.hex || '')
+            : (colorOrHex || opts.hex || '');
+        let r12 = opts.r12 !== undefined ? opts.r12 : (isObj ? colorOrHex.r12 : undefined);
+        let g12 = opts.g12 !== undefined ? opts.g12 : (isObj ? colorOrHex.g12 : undefined);
+        let b12 = opts.b12 !== undefined ? opts.b12 : (isObj ? colorOrHex.b12 : undefined);
+
+        const rawName = opts.name !== undefined
+            ? opts.name
+            : (isObj ? (colorOrHex.name || colorOrHex.codeBase || '') : '');
+
+        if (!opts.forceColorPage) {
+            const nameStr = String(rawName || '').trim();
+            const isPt = Boolean(opts.ptSource) || /^PT\s+/i.test(nameStr);
+            if (isPt && nameStr) {
+                const cleanPtCode = nameStr.replace(/\s+(U|C|UP|CP)$/i, '').trim();
+                const ptSrc = resolvePtSource(cleanPtCode, opts.ptSource || (isObj ? colorOrHex.ptSource : undefined));
+                return getUrlForPtColor(cleanPtCode, ptSrc);
+            }
+            const ralNumOpt = opts.ralNum || (isObj ? colorOrHex.ralNum : undefined);
+            const ralMatch = ralNumOpt
+                ? String(ralNumOpt).replace(/^ral\s*/i, '').trim()
+                : ((nameStr.match(/^RAL\s*(\d{4})\b/i) || [])[1] || '');
+            if (ralMatch) {
+                return getUrlForRalColor(ralMatch);
+            }
+        }
+
+        const hex6 = normalizeHex6(rawHex);
+        if ((r12 === undefined || g12 === undefined || b12 === undefined) && App.ColorMath && App.ColorMath.hex8ToRgb12) {
+            const conv = App.ColorMath.hex8ToRgb12(`#${hex6}`);
+            if (r12 === undefined) r12 = conv.r12;
+            if (g12 === undefined) g12 = conv.g12;
+            if (b12 === undefined) b12 = conv.b12;
+        }
+
+        const qs = new URLSearchParams({ hex: hex6 });
+        if (rawName) qs.set('name', String(rawName));
+
+        let fam = opts.fam || (isObj ? colorOrHex.fam : '') || '';
+        if (!fam && App.ColorMath && App.ColorMath.rgb12ToHsl && App.ColorMath.findClosestFamilyId) {
+            if (typeof r12 === 'number' && typeof g12 === 'number' && typeof b12 === 'number') {
+                const { h, s } = App.ColorMath.rgb12ToHsl(r12, g12, b12);
+                fam = App.ColorMath.findClosestFamilyId(h, s) || '';
+            }
+        }
+        if (fam) qs.set('fam', String(fam));
+
+        if (typeof r12 === 'number' && typeof g12 === 'number' && typeof b12 === 'number') {
+            qs.set('r12', String(Math.min(4095, Math.max(0, Math.round(r12)))));
+            qs.set('g12', String(Math.min(4095, Math.max(0, Math.round(g12)))));
+            qs.set('b12', String(Math.min(4095, Math.max(0, Math.round(b12)))));
+        }
+
+        const fallbackBits = (App.State && App.State.getActiveBits) ? App.State.getActiveBits() : 8;
+        const bits = [6, 8, 10, 12].includes(Number(opts.bits))
+            ? Number(opts.bits)
+            : (isObj && [6, 8, 10, 12].includes(Number(colorOrHex.bits)) ? Number(colorOrHex.bits) : fallbackBits);
+        qs.set('bits', String(bits));
+
+        return `color.html?${qs.toString()}`;
+    }
+
+    function openColorDetail(colorOrHex, options) {
+        navigate(getUrlForColorDetail(colorOrHex, options));
+    }
+
     function navigate(url) {
         if (!url) return;
         global.location.href = url;
@@ -158,6 +251,8 @@
         getUrlForPtColor,
         getUrlForRalColor,
         getUrlForTailwindColor,
+        getUrlForColorDetail,
+        openColorDetail,
         isSamePage,
         readQueryParams,
         navigate

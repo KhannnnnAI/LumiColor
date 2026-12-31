@@ -1555,7 +1555,13 @@
 
         // Sự kiện Hero Left
         document.getElementById('ralDetailCopyBtn').addEventListener('click', () => handlers.onCopy(item.hex, `${item.code} HEX`));
-        document.getElementById('ralDetailExploreBtn').addEventListener('click', () => handlers.onOpenInspector(bridge));
+        document.getElementById('ralDetailExploreBtn').addEventListener('click', () => {
+            if (App.Routes && App.Routes.openColorDetail) {
+                App.Routes.openColorDetail(bridge, { forceColorPage: true });
+                return;
+            }
+            handlers.onOpenInspector(bridge);
+        });
 
         // Sự kiện Hero Right (Compare / Light / Scene switcher)
         const triggerSceneAnim = () => {
@@ -1627,6 +1633,10 @@
             handlers.onOpenTool('converter', { mode: 'hex-to-ral', hex: item.hex });
         });
         document.getElementById('ralLinkHarmonies').addEventListener('click', () => {
+            if (App.Routes && App.Routes.openColorDetail) {
+                App.Routes.openColorDetail(bridge, { forceColorPage: true });
+                return;
+            }
             handlers.onOpenInspector(bridge);
         });
 
@@ -2756,7 +2766,13 @@
         document.getElementById('ptdNextBtn').addEventListener('click', () => nav.onNavigatePt(nextItem.code));
 
         document.getElementById('ptdCopyHexBtn').addEventListener('click', () => handlers.onCopy(item.hex, `${item.displayCode} HEX`));
-        document.getElementById('ptdExploreBtn').addEventListener('click', () => handlers.onOpenInspector(bridge));
+        document.getElementById('ptdExploreBtn').addEventListener('click', () => {
+            if (App.Routes && App.Routes.openColorDetail) {
+                App.Routes.openColorDetail(bridge, { forceColorPage: true });
+                return;
+            }
+            handlers.onOpenInspector(bridge);
+        });
 
         document.getElementById('ptdSecondInkSelect').addEventListener('change', (e) => {
             const chosen = secondOptions.find((o) => o.code === e.target.value);
@@ -2808,7 +2824,13 @@
             btn.addEventListener('click', () => handlers.onCopy(btn.dataset.copyVal, btn.dataset.copyLbl));
         });
 
-        document.getElementById('ptdCheckCmykBtn').addEventListener('click', () => handlers.onOpenInspector(bridge));
+        document.getElementById('ptdCheckCmykBtn').addEventListener('click', () => {
+            if (App.Routes && App.Routes.openColorDetail) {
+                App.Routes.openColorDetail(bridge, { forceColorPage: true });
+                return;
+            }
+            handlers.onOpenInspector(bridge);
+        });
 
         document.getElementById('ptdClosestRalCard').addEventListener('click', () => {
             const ralUrl = App.Routes && App.Routes.getUrlForRalColor
@@ -3695,7 +3717,13 @@
                 const card = document.createElement('div');
                 card.className = 'pal-lib-card';
                 card.innerHTML = `<div class="pal-lib-swatches">${pal.colors.map((h) => `<button type="button" class="pal-lib-stripe" style="background:${h};color:${getTextColorOnHex(h)};" data-hex="${h}"><span>${h}</span></button>`).join('')}</div><div class="pal-lib-footer"><div><strong>${pal.name}</strong><span class="pal-lib-tag">${pal.tag}</span></div></div>`;
-                card.querySelectorAll('.pal-lib-stripe').forEach((st) => st.addEventListener('click', () => handlers.onCopy(st.dataset.hex, 'HEX')));
+                card.querySelectorAll('.pal-lib-stripe').forEach((st) => st.addEventListener('click', () => {
+                    if (App.Routes && App.Routes.openColorDetail) {
+                        App.Routes.openColorDetail(st.dataset.hex, { bits: 8 });
+                        return;
+                    }
+                    global.location.href = `color.html?hex=${encodeURIComponent(String(st.dataset.hex || '').replace(/^#/, '').toUpperCase())}&bits=8`;
+                }));
                 grid.appendChild(card);
             });
             return;
@@ -5518,6 +5546,10 @@
                 `;
 
                 item.addEventListener('pointerenter', () => setActiveIndex(idx));
+                item.addEventListener('click', (e) => {
+                    if (e.target.closest('button')) return;
+                    handlers.onOpenInspector(makeBridgeFromHex(col.hex, null, state));
+                });
                 item.querySelector('[data-sw-copy]').addEventListener('click', (e) => {
                     e.stopPropagation();
                     setActiveIndex(idx);

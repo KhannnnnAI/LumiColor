@@ -432,21 +432,14 @@
                 });
             }
             card.addEventListener('click', () => {
+                if (App.Routes && App.Routes.openColorDetail) {
+                    App.Routes.openColorDetail(card.dataset.hex, { name: card.dataset.name || '', bits: 8 });
+                    return;
+                }
                 const rawHex = String(card.dataset.hex || '').replace(/^#/, '').toUpperCase();
                 const name = card.dataset.name || '';
-                const rgb = hexToRgb8(card.dataset.hex);
-                let famId = '';
-                if (rgb && App.ColorMath && App.ColorMath.rgb12ToHsl && App.ColorMath.findClosestFamilyId) {
-                    const r12 = Math.round((rgb.r * 4095) / 255);
-                    const g12 = Math.round((rgb.g * 4095) / 255);
-                    const b12 = Math.round((rgb.b * 4095) / 255);
-                    const { h, s } = App.ColorMath.rgb12ToHsl(r12, g12, b12);
-                    famId = App.ColorMath.findClosestFamilyId(h, s) || '';
-                }
-                const qs = new URLSearchParams({ hex: rawHex });
+                const qs = new URLSearchParams({ hex: rawHex, bits: '8' });
                 if (name) qs.set('name', name);
-                if (famId) qs.set('fam', famId);
-                qs.set('bits', '8');
                 global.location.href = `color.html?${qs.toString()}`;
             });
         });
@@ -655,20 +648,12 @@
             palGrid.querySelectorAll('[data-hs-hex]').forEach((btn) => {
                 btn.addEventListener('click', () => {
                     const hex = btn.dataset.hsHex;
-                    const cleanHex = String(hex || '').replace(/^#/, '').toUpperCase();
-                    const rgb = hexToRgb8(hex);
-                    let famId = '';
-                    if (rgb && App.ColorMath && App.ColorMath.rgb12ToHsl && App.ColorMath.findClosestFamilyId) {
-                        const r12 = Math.round((rgb.r * 4095) / 255);
-                        const g12 = Math.round((rgb.g * 4095) / 255);
-                        const b12 = Math.round((rgb.b * 4095) / 255);
-                        const { h, s } = App.ColorMath.rgb12ToHsl(r12, g12, b12);
-                        famId = App.ColorMath.findClosestFamilyId(h, s) || '';
+                    if (App.Routes && App.Routes.openColorDetail) {
+                        App.Routes.openColorDetail(hex, { bits: 8 });
+                        return;
                     }
-                    const qs = new URLSearchParams({ hex: cleanHex });
-                    if (famId) qs.set('fam', famId);
-                    qs.set('bits', '8');
-                    global.location.href = `color.html?${qs.toString()}`;
+                    const cleanHex = String(hex || '').replace(/^#/, '').toUpperCase();
+                    global.location.href = `color.html?hex=${cleanHex}&bits=8`;
                 });
             });
             palGrid.querySelectorAll('[data-hs-fav]').forEach((btn) => {

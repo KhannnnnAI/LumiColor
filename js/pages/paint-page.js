@@ -705,7 +705,7 @@
             <!-- Paint Detail Modal -->
             <div id="paintDetailModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="paintModalTitle" aria-hidden="true">
                 <div class="modal-card paint-modal-card">
-                    <div id="paintModalSwatchHead" class="paint-modal-head-swatch">
+                    <div id="paintModalSwatchHead" class="paint-modal-head-swatch" style="cursor:pointer;" title="Open full color detail page">
                         <button id="paintModalClose" type="button" class="paint-modal-close" aria-label="Close color details">✕</button>
                         <span id="paintModalBrand" class="paint-modal-brand-badge">${escapeHtml(activeBrand.name)}</span>
                         <div class="paint-modal-title-block">
@@ -718,7 +718,7 @@
                         <div class="paint-modal-actions">
                             <button id="paintModalPinBtn" type="button" class="paint-btn-primary">+ Pin to collection</button>
                             <button id="paintModalTryBtn" type="button" class="paint-btn-outline">${ICON_EYE}<span>Try in room</span></button>
-                            <button id="paintModalInspectorBtn" type="button" class="paint-btn-outline">Check contrast &amp; harmonies</button>
+                            <button id="paintModalInspectorBtn" type="button" class="paint-btn-outline">Full color details →</button>
                             <a id="paintModalWebLink" href="#" target="_blank" rel="noopener noreferrer" class="paint-btn-outline">${escapeHtml(activeBrand.webLabel)}</a>
                         </div>
                         <div>
@@ -1510,7 +1510,10 @@
                 else if (res.action === 'removed') App.UI.showToast(`Unpinned ${currentDetailPaint.name}`);
                 else if (res.action === 'full') App.UI.showToast(`Collection limit reached (${res.max} colors max).`, true);
                 App.UI.renderPinnedTray(App.State.data, {
-                    onOpenInspector: (c) => App.UI.renderInspectorModal(c, App.State.data, {}),
+                    onOpenInspector: (c) => {
+                        if (App.Routes && App.Routes.openColorDetail) App.Routes.openColorDetail(c);
+                        else App.UI.renderInspectorModal(c, App.State.data, {});
+                    },
                     onCopy: (t, l) => copyWithToast(t, l),
                     onTogglePin: () => {}
                 });
@@ -1522,9 +1525,15 @@
             closeDetailModal();
             applyHeroDot(currentDetailPaint, { forceCustom: true, scroll: true, toast: true });
         });
-        document.getElementById('paintModalInspectorBtn').addEventListener('click', () => {
-            if (!currentDetailPaint || !App.UI) return;
+        const openCurrentPaintColorDetail = () => {
+            if (!currentDetailPaint) return;
             const cData = makeBridgeItem(currentDetailPaint);
+            const displayName = `${currentDetailPaint.name} (${currentDetailPaint.code})`;
+            if (App.Routes && App.Routes.openColorDetail) {
+                App.Routes.openColorDetail(cData, { name: displayName });
+                return;
+            }
+            if (!App.UI) return;
             closeDetailModal();
             App.UI.renderInspectorModal(cData, App.State.data, {
                 onCopy: (t, l) => copyWithToast(t, l),
@@ -1534,7 +1543,12 @@
                 },
                 onOpenInspector: (c) => App.UI.renderInspectorModal(c, App.State.data, {})
             });
+        };
+        document.getElementById('paintModalSwatchHead').addEventListener('click', (e) => {
+            if (e.target.closest('#paintModalClose')) return;
+            openCurrentPaintColorDetail();
         });
+        document.getElementById('paintModalInspectorBtn').addEventListener('click', openCurrentPaintColorDetail);
 
         // Bind Match Modal
         const openMatch = () => openMatchModal(activeHeroPaint && activeHeroPaint.hex);

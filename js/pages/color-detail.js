@@ -121,19 +121,19 @@
         const ta = tOk.C * Math.cos((tOk.H * Math.PI) / 180);
         const tb = tOk.C * Math.sin((tOk.H * Math.PI) / 180);
         const pools = [
-            ...(App.GraphicPalette ? App.GraphicPalette.getFiltered('all') : []),
-            ...(App.StandardPalette ? App.StandardPalette.getFiltered('all') : [])
+            ...(App.GraphicPalette ? App.GraphicPalette.getFiltered('all').map((it) => ({ it, source: 'graphic' })) : []),
+            ...(App.StandardPalette ? App.StandardPalette.getFiltered('all').map((it) => ({ it, source: 'standard' })) : [])
         ];
         const scored = [];
         for (let i = 0; i < pools.length; i++) {
-            const it = pools[i];
+            const { it, source } = pools[i];
             const o = srgbToOklch(it.r12 / 4095, it.g12 / 4095, it.b12 / 4095);
             const oa = o.C * Math.cos((o.H * Math.PI) / 180);
             const ob = o.C * Math.sin((o.H * Math.PI) / 180);
             const d = Math.hypot(tOk.L - o.L, ta - oa, tb - ob);
             const hex = rgbToHex((it.r12 * 255) / 4095, (it.g12 * 255) / 4095, (it.b12 * 255) / 4095);
             const pct = Math.max(40, Math.min(100, Math.round((1 - d / 0.65) * 100)));
-            scored.push({ code: it.code, toneVi: it.toneVi || '', hex, dist: d, pct });
+            scored.push({ code: it.code, source, toneVi: it.toneVi || '', hex, dist: d, pct });
         }
         scored.sort((a, b) => a.dist - b.dist);
         const seen = new Set();
@@ -529,7 +529,7 @@
                     </div>
                     <div class="cd-pt-row">
                         ${ptMatches.map((m) => `
-                            <a href="converter.html?type=hex-to-pantone&hex=${hex.replace('#', '')}" class="cd-pt-item">
+                            <a href="${App.Routes && App.Routes.getUrlForPtColor ? App.Routes.getUrlForPtColor(m.code, m.source) : `pt-colors.html?code=${encodeURIComponent(m.code)}&source=${m.source || 'graphic'}`}" class="cd-pt-item">
                                 <span class="cd-pt-sw" style="background:${m.hex};"></span>
                                 <div>
                                     <strong>${m.code}</strong>
@@ -542,13 +542,13 @@
                     <h3 class="cd-sub-h3">Paint, RAL &amp; conversion guides</h3>
                     <div class="cd-guides-grid">
                         ${ralMatch ? `
-                            <a href="converter.html?type=hex-to-ral&hex=${hex.replace('#', '')}" class="cd-guide-link">
+                            <a href="${App.Routes && App.Routes.getUrlForRalColor ? App.Routes.getUrlForRalColor(ralMatch.num) : `standards.html?tab=ral&num=${encodeURIComponent(ralMatch.num)}`}" class="cd-guide-link">
                                 <span class="cd-guide-sw" style="background:${ralMatch.hex};"></span>
                                 <div><small>Closest RAL Classic</small><strong>RAL ${ralMatch.num} ${ralMatch.name || ''}</strong></div>
                                 <span class="cd-g-arr">↗</span>
                             </a>
                         ` : ''}
-                        <a href="converter.html?type=hex-to-pantone&hex=${hex.replace('#', '')}" class="cd-guide-link">
+                        <a href="${topPt && App.Routes && App.Routes.getUrlForPtColor ? App.Routes.getUrlForPtColor(topPt.code, topPt.source) : `converter.html?type=hex-to-pantone&hex=${hex.replace('#', '')}`}" class="cd-guide-link">
                             <span class="cd-guide-sw" style="background:${topPt ? topPt.hex : hex};"></span>
                             <div><small>Closest PT / Pantone</small><strong>${topPt ? topPt.code : 'PT Match'}</strong></div>
                             <span class="cd-g-arr">↗</span>

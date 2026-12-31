@@ -26,7 +26,13 @@
         return {
             onOpenTool: (toolId, convOrParams, ralNum) => openTool(toolId, convOrParams, ralNum),
             onSwitchCatalogMode: (mode, params) => setMode(mode, params),
-            onOpenInspector: (cData) => UI.renderInspectorModal(cData, state, getUiHandlers()),
+            onOpenInspector: (cData) => {
+                if (App.Routes && App.Routes.openColorDetail) {
+                    App.Routes.openColorDetail(cData);
+                    return;
+                }
+                UI.renderInspectorModal(cData, state, getUiHandlers());
+            },
             onCopy: (text, label) => {
                 Exporter.copyText(
                     text,
@@ -582,7 +588,11 @@
                 UI.renderSpread(state, getUiHandlers(), { wave: true });
             }
 
-            UI.renderInspectorModal(c, state, getUiHandlers());
+            if (App.Routes && App.Routes.openColorDetail) {
+                App.Routes.openColorDetail(c, { name: result.label });
+            } else {
+                UI.renderInspectorModal(c, state, getUiHandlers());
+            }
             UI.showToast(App.I18n.t('toast.foundNamed', { label: result.label, hex: c.hex8 }));
         }
     }
@@ -798,14 +808,22 @@
             state.pickedHex = hex;
             const rgb = hex8ToRgb12(hex);
             const c = jumpLinearToRgb12(rgb.r12, rgb.g12, rgb.b12, true);
-            UI.renderInspectorModal(c, state, getUiHandlers());
+            if (App.Routes && App.Routes.openColorDetail) {
+                App.Routes.openColorDetail(c);
+            } else {
+                UI.renderInspectorModal(c, state, getUiHandlers());
+            }
         });
 
         document.getElementById('btnInspectPicked').addEventListener('click', () => {
             setToolsMenuOpen(false);
             const rgb = hex8ToRgb12(state.pickedHex);
             const c = computeBridgeColor(rgb.r12, rgb.g12, rgb.b12, null, state.paper, State.getActiveBits());
-            UI.renderInspectorModal(c, state, getUiHandlers());
+            if (App.Routes && App.Routes.openColorDetail) {
+                App.Routes.openColorDetail(c);
+            } else {
+                UI.renderInspectorModal(c, state, getUiHandlers());
+            }
         });
 
         // Smart search (opens Find a color modal)

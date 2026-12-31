@@ -718,12 +718,17 @@
                     <h1 class="fd-title">${esc(c.name)}</h1>
 
                     <div class="fd-swatches">
-                        ${c.colors.map((hx) => `
-                            <button type="button" class="fd-swatch-dot-btn" data-copy-val="${hx}" data-copy-lbl="HEX" title="Copy ${hx}">
+                        ${c.colors.map((hx, i) => {
+                            const info = getColorInfo(hx, c.code, i);
+                            const detailUrl = App.Routes && App.Routes.getUrlForColorDetail
+                                ? App.Routes.getUrlForColorDetail(hx, { name: info.name, bits: 8 })
+                                : `color.html?hex=${hx.slice(1)}&name=${encodeURIComponent(info.name)}&bits=8`;
+                            return `
+                            <a class="fd-swatch-dot-btn" href="${detailUrl}" title="View details for ${esc(info.name)} (${hx})">
                                 <span class="fd-swatch-dot" style="background:${hx};"></span>
                                 <span>${hx}</span>
-                            </button>
-                        `).join('')}
+                            </a>`;
+                        }).join('')}
                     </div>
 
                     <div class="fd-hero-actions">
