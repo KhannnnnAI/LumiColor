@@ -1128,13 +1128,27 @@ body.paper-uncoated .chip-cmyk::after {
     }
 
     @keyframes lumiSheetUp {
-        from { opacity: 0.4; transform: translateY(100%); }
-        to { opacity: 1; transform: translateY(0); }
+        from {
+            opacity: 0.4;
+            transform: translateY(100%);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
     }
 
     @keyframes lumiSheetDown {
-        from { opacity: 1; transform: translateY(0); }
-        to { opacity: 0.4; transform: translateY(100%); }
+        from {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        to {
+            opacity: 0.4;
+            transform: translateY(100%);
+        }
     }
 
     @keyframes popoverFade {
@@ -1211,6 +1225,7 @@ body.paper-uncoated .chip-cmyk::after {
 }
 
 @media (max-width: 359px) {
+
     .brand-lockup,
     .brand-wheel {
         height: 24px;
@@ -1796,7 +1811,9 @@ body.backdrop-light .header-icon-btn.is-active {
     color: #09090B;
 }
 
-body.backdrop-light /* Mobile-only search icon button & Tools bottom sheet chrome */
+body.backdrop-light
+
+/* Mobile-only search icon button & Tools bottom sheet chrome */
 .header-search-mobile-btn {
     display: none;
 }

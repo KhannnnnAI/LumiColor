@@ -75,7 +75,21 @@
         } else if (state.mode === 'color-detail') {
             if (App.ColorDetail) App.ColorDetail.render();
         } else if (state.mode === 'tool') {
-            if (App.ToolsSuite) App.ToolsSuite.render(state, getUiHandlers());
+            const host = document.getElementById('toolsWorkspaceContent');
+            if (state.activeTool !== 'all' && App.ToolsHub && App.ToolsHub.recordRecentTool) {
+                App.ToolsHub.recordRecentTool(state.activeTool);
+            }
+            if (host && state.activeTool === 'all' && App.ToolsHub && App.ToolsHub.renderAllToolsHub) {
+                host.innerHTML = `<div id="toolBodyMount" class="tool-body-mount at-page-shell"></div>`;
+                App.ToolsHub.renderAllToolsHub(document.getElementById('toolBodyMount'), state, getUiHandlers());
+                if (App.Motion) App.Motion.observe(host);
+            } else if (host && App.ToolsExtended && App.ToolsExtended.isExtendedTool(state.activeTool)) {
+                host.innerHTML = `<div id="toolBodyMount" class="tool-body-mount xt-page-shell"></div>`;
+                App.ToolsExtended.renderTool(state.activeTool, document.getElementById('toolBodyMount'), state, getUiHandlers());
+                if (App.Motion) App.Motion.observe(host);
+            } else if (App.ToolsSuite) {
+                App.ToolsSuite.render(state, getUiHandlers());
+            }
         } else {
             if (state.mode === 'family' && UI.renderFamilyHub) {
                 UI.renderFamilyHub(state, getUiHandlers(), {
@@ -144,7 +158,9 @@
 
         state.mode = 'tool';
         state.activeTool = targetTool;
-        if (params && App.ToolsSuite && App.ToolsSuite.applyQueryParams) {
+        if (params && App.ToolsExtended && App.ToolsExtended.isExtendedTool(targetTool)) {
+            App.ToolsExtended.applyQueryParams(targetTool, params);
+        } else if (params && App.ToolsSuite && App.ToolsSuite.applyQueryParams) {
             App.ToolsSuite.applyQueryParams(targetTool, params);
         } else if (ralNum && targetTool === 'ral' && App.ToolsSuite) {
             App.ToolsSuite.openRalDetail(ralNum);
@@ -1110,7 +1126,10 @@
             state.mode = 'tool';
             const allowedTools = new Set([
                 'all', 'palettes', 'picker', 'extractor', 'mixer',
-                'gradient', 'contrast', 'palette-gen', 'ui-theme'
+                'gradient', 'contrast', 'palette-gen', 'ui-theme',
+                'color-wheel', 'mesh-gradient', 'hue-test', 'seasonal-analysis',
+                'chart-scales', 'css-filters', 'color-names', 'palette-checker',
+                'tailwind-scale'
             ]);
             state.activeTool = allowedTools.has(params.tool) ? params.tool : 'all';
         }
@@ -1129,8 +1148,12 @@
             const twTok = params.token || params.color || 'indigo-500';
             App.ToolsSuite.openTailwindDetail(twTok);
         }
-        if (state.mode === 'tool' && App.ToolsSuite && App.ToolsSuite.applyQueryParams) {
-            App.ToolsSuite.applyQueryParams(state.activeTool, params);
+        if (state.mode === 'tool') {
+            if (App.ToolsExtended && App.ToolsExtended.isExtendedTool(state.activeTool)) {
+                App.ToolsExtended.applyQueryParams(state.activeTool, params);
+            } else if (App.ToolsSuite && App.ToolsSuite.applyQueryParams) {
+                App.ToolsSuite.applyQueryParams(state.activeTool, params);
+            }
         }
         if (state.mode === 'family') {
             const pageFam = document.body && document.body.dataset ? document.body.dataset.pageFamily : '';
