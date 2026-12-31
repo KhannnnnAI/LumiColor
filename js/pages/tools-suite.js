@@ -10275,7 +10275,9 @@ When K = 1 (pure black #000000), C = M = Y = 0 and K = 100%.</pre>
         const totalCount = ALL_PAINTS.length;
         const totalFmt = totalCount.toLocaleString('en-US');
 
-        let selectedBrand = 'all';
+        const initQs = App.Routes && App.Routes.readQueryParams ? App.Routes.readQueryParams() : {};
+        const reqBrand = String(initQs.brand || '').toLowerCase();
+        let selectedBrand = brands.some((b) => b.brandId === reqBrand) ? reqBrand : 'all';
         let activeKey = null;
         let splitPct = 50;
         const FINISH_MODES = [
@@ -10559,6 +10561,9 @@ When K = 1 (pure black #000000), C = M = Y = 0 and K = 100%.</pre>
         const swatchBtn = document.getElementById('h2paintSwatchBtn');
         const hexInput = document.getElementById('h2paintHexInput');
         const brandSelect = document.getElementById('h2paintBrandSelect');
+        if (brandSelect && selectedBrand !== 'all') {
+            brandSelect.value = selectedBrand;
+        }
         const bestBox = document.getElementById('h2paintBestBox');
         const samplesGrid = document.getElementById('h2paintSamplesGrid');
         const moreDot = document.getElementById('h2paintMoreDot');

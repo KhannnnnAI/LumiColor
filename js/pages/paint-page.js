@@ -1594,6 +1594,23 @@
             });
         }
 
+        function syncMatchLinkUi() {
+            const roomHex = String((activeHeroPaint && activeHeroPaint.hex) || lastWallHex || '').toUpperCase();
+            if (matchHeaderLabel) {
+                matchHeaderLabel.textContent = hasCustomWall && roomHex
+                    ? `Match ${roomHex} to ${activeBrand.name}`
+                    : activeBrand.matchLabel;
+            }
+            const hdrLink = document.getElementById('paintMatchHeaderLink');
+            if (hdrLink && roomHex) {
+                hdrLink.title = `Open HEX to Paint with ${roomHex} (${activeBrand.name})`;
+            }
+            const openBtn = document.getElementById('paintOpenMatchBtn');
+            if (openBtn && roomHex) {
+                openBtn.title = `Match ${roomHex} in ${activeBrand.name}`;
+            }
+        }
+
         function applyHeroDot(paint, options) {
             const opts = options || {};
             const isDefaultOriginal = !activeRoom.chromaWall && paint.id === activeBrand.defaultPaintId && !opts.forceCustom;
@@ -1637,6 +1654,7 @@
             heroActiveName.textContent = isDefaultOriginal
                 ? paint.name
                 : `${paint.name} · ${paint.code}`;
+            syncMatchLinkUi();
 
             heroDots.querySelectorAll('[data-hero-paint]').forEach((btn) => {
                 btn.classList.toggle('is-active', btn.dataset.heroPaint === paint.id);
@@ -2147,10 +2165,19 @@
         });
         document.getElementById('paintModalInspectorBtn').addEventListener('click', openCurrentPaintColorDetail);
 
-        // Bind Match Modal
-        const openMatch = () => openMatchModal(activeHeroPaint && activeHeroPaint.hex);
+        // Bind Match Modal & HEX to Paint page link (always synced with current room wall color)
+        const getRoomMatchHex = () => String((activeHeroPaint && activeHeroPaint.hex) || lastWallHex || '').replace(/^#/, '').toUpperCase();
+        const openMatch = () => openMatchModal((activeHeroPaint && activeHeroPaint.hex) || lastWallHex);
         document.getElementById('paintOpenMatchBtn').addEventListener('click', openMatch);
-        document.getElementById('paintMatchHeaderLink').addEventListener('click', openMatch);
+        document.getElementById('paintMatchHeaderLink').addEventListener('click', () => {
+            const hex = getRoomMatchHex();
+            const qs = new URLSearchParams({ type: 'hex-to-paint' });
+            if (hex) qs.set('hex', hex);
+            if (activeBrand && activeBrand.id) qs.set('brand', activeBrand.id);
+            const url = `converter.html?${qs.toString()}`;
+            if (App.Routes && App.Routes.navigate) App.Routes.navigate(url);
+            else global.location.href = url;
+        });
         document.getElementById('paintMatchClose').addEventListener('click', closeMatchModal);
         matchModal.addEventListener('click', (e) => {
             if (e.target === matchModal) closeMatchModal();
