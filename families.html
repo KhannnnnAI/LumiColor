@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>12-Bit Color Families — LUMI COLORS</title>
+    <link rel="icon" type="image/svg+xml" href="assets/brand/lumi-logo-mark.svg?v=2">
+    <meta name="description" content="Explore 13 popular color families in 12-bit Color Bridge format, comparing RGB screen color directly with CMYK print on uncoated U / coated C stock.">
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/modals.css">
+    <link rel="stylesheet" href="css/pages/tools.css?v=47">
+    <link rel="stylesheet" href="css/motion.css?v=1">
+    <script>(function(){try{var p=JSON.parse(localStorage.getItem('bridge12bit_user_prefs_v2')||'{}');if(p&&p.backdrop==='light'){document.documentElement.classList.add('theme-light');}}catch(e){}})();</script>
+</head>
+<body class="paper-uncoated view-simple backdrop-dark page-family" data-page-mode="family">
+    <!-- Shared Header, Mega-menu, Modals, Pinned Tray & Toast mounted by js/layout/page-shell.js -->
+    <section id="familyHubSection" class="fh-section" aria-label="12-bit Color Families Directory"></section>
+    <section id="familyDetailHero" class="fh-detail-section hidden" aria-label="12-bit Color Family Details"></section>
+    <section id="panelFamily" class="sub-panel panel-family-frameless hidden" aria-label="12-bit Strip Controls">
+        <div class="container">
+            <div class="fh-inline-toolbar">
+                <div class="control-group">
+                    <label class="range-control" for="familySatSlider">
+                        <span class="control-label">Saturation:</span>
+                        <input id="familySatSlider" type="range" min="25" max="100" value="72" class="rgb-slider slider-sm">
+                        <span id="familySatVal" class="mono-val">72%</span>
+                    </label>
+                    <label class="range-control pro-only-inline" for="familyOffsetSlider" title="Fine-tune hue shift at 12-bit precision">
+                        <span class="control-label">Hue shift:</span>
+                        <input id="familyOffsetSlider" type="range" min="-15" max="15" value="0" class="rgb-slider slider-xs">
+                        <span id="familyOffsetVal" class="mono-val">0</span>
+                    </label>
+                </div>
+                <div class="control-group">
+                    <span id="familySummaryText" class="helper-note">Viewing Green · Page U 140 – U 147</span>
+                    <form id="familyPageForm" class="inline-form">
+                        <label for="familyPageInput" class="control-label">Page:</label>
+                        <input id="familyPageInput" type="number" min="1" max="500" value="140" class="input-ui input-num">
+                        <button type="submit" class="btn">Go</button>
+                    </form>
+                    <div class="pager-group">
+                        <button type="button" class="btn btn-prev-spread" title="Previous 8 pages (Left Arrow)">← Prev</button>
+                        <button type="button" class="btn btn-next-spread" title="Next 8 pages (Right Arrow)">Next →</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <main id="catalogSpreadMain" class="spread-wrapper hidden">
+        <div class="container">
+            <div class="spread-hint-bar">
+                <p class="spread-hint-text">
+                    <strong>Tip:</strong> Click any swatch to compare <em>Screen Color (RGB)</em> vs. <em>Simulated Print (CMYK)</em>, check text readability, and explore harmonies. Switch to <strong>Pro</strong> mode to view split RGB / CMYK directly on every card.
+                </p>
+            </div>
+            <div id="bridgeGrid" class="bridge-grid" aria-live="polite"></div>
+            <div class="bottom-pager">
+                <button type="button" class="btn btn-prev-spread">← Previous 8 pages</button>
+                <span id="bottomPageIndicator" class="bottom-page-indicator">Page U 140 – U 147</span>
+                <button type="button" class="btn btn-next-spread">Next 8 pages →</button>
+            </div>
+        </div>
+    </main>
+
+    <script defer src="js/core/constants.js"></script>
+    <script defer src="js/core/color-math.js"></script>
+    <script defer src="js/data/ral-tailwind-data.js"></script>
+    <script defer src="js/data/graphic-palette.js"></script>
+    <script defer src="js/data/standard-palette.js"></script>
+    <script defer src="js/core/state.js"></script>
+    <script defer src="js/core/i18n.js"></script>
+    <script defer src="js/pages/catalog-engine.js"></script>
+    <script defer src="js/core/exporter.js"></script>
+    <script defer src="js/core/routes.js"></script>
+    <script defer src="js/layout/page-shell.js"></script>
+    <script defer src="js/pages/tools-suite.js"></script>
+    <script defer src="js/layout/ui-render.js"></script>
+    <script defer src="js/core/motion.js?v=1"></script>
+    <script defer src="js/core/app.js"></script>
+</body>
+</html>

@@ -30,3 +30,7 @@ assets/img/Gemini_Generated_Image_*.png
 /lumi_colors_trang_ch_studio.html
 /lumi_colors_logo (2).svg
 /lumi_colors_swatch_logo.svg
+
+# Tư liệu nguồn, PDF nặng, ảnh chưa dùng & prototype đã chuyển vào docs/
+/docs/archive/
+/docs/sources/

@@ -1,40 +1,47 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Color Converter — LUMI COLORS</title>
-    <link rel="icon" type="image/svg+xml" href="assets/lumi-logo-mark.svg?v=2">
-    <meta name="description" content="Chuyển đổi đa chuẩn màu hai chiều: HEX, RAL Classic, PT, RGB, HSL, OKLCH & CMYK.">
+    <link rel="icon" type="image/svg+xml" href="assets/brand/lumi-logo-mark.svg?v=2">
+    <meta name="description" content="Two-way multi-standard color converter and matcher: HEX, RGB, HSL, OKLCH, CMYK, RAL Classic, PT Colors, Tailwind CSS, and 6 paint brands.">
     <link rel="stylesheet" href="css/tokens.css">
     <link rel="stylesheet" href="css/components.css">
     <link rel="stylesheet" href="css/layout.css">
     <link rel="stylesheet" href="css/modals.css">
-    <link rel="stylesheet" href="css/tools.css?v=48">
+    <link rel="stylesheet" href="css/pages/tools.css?v=51">
     <link rel="stylesheet" href="css/motion.css?v=1">
     <script>(function(){try{var p=JSON.parse(localStorage.getItem('bridge12bit_user_prefs_v2')||'{}');if(p&&p.backdrop==='light'){document.documentElement.classList.add('theme-light');}}catch(e){}})();</script>
 </head>
 <body class="paper-uncoated view-simple backdrop-dark page-converter" data-page-mode="tool" data-page-tool="converter">
-    <!-- Header, Mega-menu, Modals, Pinned Tray & Toast được nạp dùng chung bởi js/page-shell.js -->
-    <section id="panelToolsWorkspace" class="sub-panel" aria-label="Không gian công cụ LUMI COLORS">
+    <!-- Shared Header, Mega-menu, Modals, Pinned Tray & Toast mounted by js/layout/page-shell.js -->
+    <section id="panelToolsWorkspace" class="sub-panel" aria-label="LUMI COLORS Color Converter">
         <div class="container">
             <div id="toolsWorkspaceContent" class="tools-workspace-inner"></div>
         </div>
     </section>
 
-    <script defer src="js/constants.js"></script>
-    <script defer src="js/color-math.js"></script>
-    <script defer src="js/ral-tailwind-data.js"></script>
-    <script defer src="js/graphic-palette.js"></script>
-    <script defer src="js/standard-palette.js"></script>
-    <script defer src="js/state.js"></script>
-    <script defer src="js/catalog-engine.js"></script>
-    <script defer src="js/exporter.js"></script>
-    <script defer src="js/routes.js?v=28"></script>
-    <script defer src="js/page-shell.js"></script>
-    <script defer src="js/tools-suite.js?v=44"></script>
-    <script defer src="js/ui-render.js"></script>
-    <script defer src="js/motion.js?v=1"></script>
-    <script defer src="js/app.js"></script>
+    <script defer src="js/core/constants.js"></script>
+    <script defer src="js/core/color-math.js"></script>
+    <script defer src="js/data/ral-tailwind-data.js"></script>
+    <script defer src="js/data/paints/dulux-data.js?v=1"></script>
+    <script defer src="js/data/paints/kova-data.js?v=1"></script>
+    <script defer src="js/data/paints/mykolor-data.js?v=1"></script>
+    <script defer src="js/data/paints/jymec-data.js?v=1"></script>
+    <script defer src="js/data/paints/nippon-data.js?v=1"></script>
+    <script defer src="js/data/paints/expo-data.js?v=1"></script>
+    <script defer src="js/data/graphic-palette.js"></script>
+    <script defer src="js/data/standard-palette.js"></script>
+    <script defer src="js/core/state.js"></script>
+    <script defer src="js/core/i18n.js"></script>
+    <script defer src="js/pages/catalog-engine.js"></script>
+    <script defer src="js/core/exporter.js"></script>
+    <script defer src="js/core/routes.js"></script>
+    <script defer src="js/layout/page-shell.js"></script>
+    <script defer src="js/pages/tools-suite.js"></script>
+    <script defer src="js/layout/ui-render.js"></script>
+    <script defer src="js/core/motion.js?v=1"></script>
+    <script defer src="js/core/app.js"></script>
 </body>
 </html>

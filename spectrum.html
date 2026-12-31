@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Full 12-bit Spectrum — Free Color Mixer — LUMI COLORS</title>
+    <link rel="icon" type="image/svg+xml" href="assets/brand/lumi-logo-mark.svg?v=2">
+    <meta name="description" content="Browse and mix colors freely across 6 / 8 / 10 / 12-bit color spaces (up to 68.7B colors) with R/G/B channels, CMYK checks, and dedicated color detail pages.">
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/modals.css">
+    <link rel="stylesheet" href="css/pages/tools.css?v=49">
+    <link rel="stylesheet" href="css/motion.css?v=1">
+    <script>(function(){try{var p=JSON.parse(localStorage.getItem('bridge12bit_user_prefs_v2')||'{}');if(p&&p.backdrop==='light'){document.documentElement.classList.add('theme-light');}}catch(e){}})();</script>
+</head>
+<body class="paper-uncoated view-simple backdrop-dark page-linear" data-page-mode="linear">
+    <!-- Shared Header, Mega-menu, Modals, Pinned Tray & Toast mounted by js/layout/page-shell.js -->
+    <section id="panelLinear" class="fs-section" aria-label="Full 12-bit Spectrum Studio">
+        <div class="fs-shell">
+            <nav class="fh-breadcrumb" aria-label="Breadcrumb">
+                <a href="index.html" class="fh-crumb-link">Home</a>
+                <span class="fh-crumb-sep">/</span>
+                <a href="families.html" class="fh-crumb-link">Color Families</a>
+                <span class="fh-crumb-sep">/</span>
+                <span class="fh-crumb-current">Full 12-bit Spectrum</span>
+            </nav>
+
+            <header class="fs-hero-head">
+                <div>
+                    <h1 id="fsTitle" class="fs-title">Full 12-bit Spectrum</h1>
+                    <p id="linearCaptionText" class="fs-subtitle">Adjust the Red – Green – Blue channels (0 to 4,095 per channel) across the full <strong>68.7B color</strong> space. Click any swatch to open its detail page.</p>
+                </div>
+                <span id="linearSummaryText" class="fs-total-badge">68,719,476,736 colors (4096³)</span>
+            </header>
+
+            <!-- Studio 2-col deck -->
+            <div class="fs-deck">
+                <!-- Left: Live Split RGB / CMYK Preview Card -->
+                <div class="fs-live-card" id="fsLiveCard">
+                    <div class="fs-live-rgb" id="fsLiveRgb">
+                        <div class="fs-live-top">
+                            <span class="fs-live-tag" id="fsLiveBitTag">12-BIT RGB</span>
+                            <span class="fs-live-tag" id="fsLiveDeltaTag">ΔE 0.0</span>
+                        </div>
+                        <div class="fs-live-center">
+                            <strong id="fsLiveHex" class="fs-live-hex">#40A060</strong>
+                            <code id="fsLiveHexActive" class="fs-live-hex12">#404A04604</code>
+                            <span id="fsLiveRgbVals" class="fs-live-rgb-vals">RGB12 (1028, 2570, 1542)</span>
+                            <span id="fsLiveIdx" class="fs-live-idx">#0 / 68,719,476,736</span>
+                        </div>
+                        <div class="fs-live-actions">
+                            <a id="fsDetailLink" href="color.html" class="fs-btn-solid">Open detail page →</a>
+                            <button id="fsCopyHexBtn" type="button" class="fs-btn-glass">Copy HEX</button>
+                            <button id="fsRandBtn" type="button" class="fs-btn-glass">Random</button>
+                        </div>
+                    </div>
+                    <div class="fs-live-cmyk" id="fsLiveCmyk">
+                        <span class="fs-cmyk-lbl" id="fsLivePaperLbl">CMYK (U)</span>
+                        <code id="fsLiveCmykVals">C60 M0 Y40 K37</code>
+                    </div>
+                </div>
+
+                <!-- Right: Bit-depth + R/G/B Channels + Step + Jump -->
+                <div class="fs-controls">
+                    <div class="fs-top-ctrl-row">
+                        <div id="fsBitGroup" class="fh-bit-group" role="group" aria-label="Select color bit depth">
+                            <button type="button" class="fh-bit-btn" data-fs-bit="6">6-bit <span>262K</span></button>
+                            <button type="button" class="fh-bit-btn" data-fs-bit="8">8-bit <span>16.7M</span></button>
+                            <button type="button" class="fh-bit-btn" data-fs-bit="10">10-bit <span>1.07B</span></button>
+                            <button type="button" class="fh-bit-btn is-active" data-fs-bit="12">12-bit <span>68.7B</span></button>
+                        </div>
+
+                        <div id="fsPaperGroup" class="fh-paper-group" role="group" aria-label="Print paper stock">
+                            <button type="button" class="fh-seg-btn" data-fs-paper="U">Paper U</button>
+                            <button type="button" class="fh-seg-btn" data-fs-paper="C">Paper C</button>
+                        </div>
+                    </div>
+
+                    <div class="fs-sliders">
+                        <div class="fs-slider-row">
+                            <div class="fs-slider-head">
+                                <label id="linLabelR" for="linSliderR" class="fs-ch-r">Red Channel (R: 0–4095)</label>
+                                <input id="linInputR" type="number" min="0" max="4095" value="1028" class="fs-num-inp" aria-label="Red channel value">
+                            </div>
+                            <input id="linSliderR" type="range" min="0" max="4095" value="1028" class="fs-range fs-range-r">
+                        </div>
+
+                        <div class="fs-slider-row">
+                            <div class="fs-slider-head">
+                                <label id="linLabelG" for="linSliderG" class="fs-ch-g">Green Channel (G: 0–4095)</label>
+                                <input id="linInputG" type="number" min="0" max="4095" value="2570" class="fs-num-inp" aria-label="Green channel value">
+                            </div>
+                            <input id="linSliderG" type="range" min="0" max="4095" value="2570" class="fs-range fs-range-g">
+                        </div>
+
+                        <div class="fs-slider-row">
+                            <div class="fs-slider-head">
+                                <label id="linLabelB" for="linSliderB" class="fs-ch-b">Blue Channel (B: 0–4095)</label>
+                                <input id="linInputB" type="number" min="0" max="4095" value="1542" class="fs-num-inp" aria-label="Blue channel value">
+                            </div>
+                            <input id="linSliderB" type="range" min="0" max="4095" value="1542" class="fs-range fs-range-b">
+                        </div>
+                    </div>
+
+                    <div class="fs-bottom-row">
+                        <div class="fs-step-wrap">
+                            <span class="fs-ctrl-lbl">Step size:</span>
+                            <div id="linStepBtns" class="segmented fs-seg" role="group" aria-label="Color step size">
+                                <button type="button" class="seg-btn" data-step="1">+1</button>
+                                <button type="button" class="seg-btn active" data-step="16">+16</button>
+                                <button type="button" class="seg-btn" data-step="64">+64</button>
+                                <button type="button" class="seg-btn" data-step="256">+256</button>
+                                <button type="button" class="seg-btn" data-step="512">+512</button>
+                            </div>
+                        </div>
+
+                        <form id="linJumpForm" class="fs-jump-form">
+                            <label for="linPageInput" class="fs-ctrl-lbl">Page:</label>
+                            <input id="linPageInput" type="text" placeholder="Page #..." class="fs-jump-inp">
+                            <button type="submit" class="fs-btn-dark">Jump</button>
+                        </form>
+
+                        <div class="pager-group">
+                            <button type="button" class="btn btn-prev-spread">← Prev</button>
+                            <button type="button" class="btn btn-next-spread">Next →</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <main id="catalogSpreadMain" class="spread-wrapper fs-spread-wrap">
+        <div class="container">
+            <div class="fs-grid-head">
+                <div>
+                    <h2 id="fsGridTitle" class="fs-grid-title">56-Color Sequential Strip</h2>
+                    <p class="fs-grid-sub">Click any swatch to open its dedicated detail page (HEX, RGB, HSL, OKLCH, CMYK, Harmonies, Accessibility &amp; Tailwind).</p>
+                </div>
+            </div>
+            <div id="bridgeGrid" class="bridge-grid" aria-live="polite"></div>
+            <div class="bottom-pager">
+                <button type="button" class="btn btn-prev-spread">← Previous 8 pages</button>
+                <span id="bottomPageIndicator" class="bottom-page-indicator">Page U 1 – U 8</span>
+                <button type="button" class="btn btn-next-spread">Next 8 pages →</button>
+            </div>
+            <nav id="fsFamilyLinks" class="fd-other-families" aria-label="Browse 13 color families"></nav>
+        </div>
+    </main>
+
+    <script defer src="js/core/constants.js"></script>
+    <script defer src="js/core/color-math.js"></script>
+    <script defer src="js/data/ral-tailwind-data.js"></script>
+    <script defer src="js/data/graphic-palette.js"></script>
+    <script defer src="js/data/standard-palette.js"></script>
+    <script defer src="js/core/state.js"></script>
+    <script defer src="js/core/i18n.js"></script>
+    <script defer src="js/pages/catalog-engine.js"></script>
+    <script defer src="js/core/exporter.js"></script>
+    <script defer src="js/core/routes.js?v=26"></script>
+    <script defer src="js/layout/page-shell.js"></script>
+    <script defer src="js/pages/tools-suite.js?v=37"></script>
+    <script defer src="js/layout/ui-render.js?v=14"></script>
+    <script defer src="js/core/motion.js?v=1"></script>
+    <script defer src="js/core/app.js?v=5"></script>
+</body>
+</html>
