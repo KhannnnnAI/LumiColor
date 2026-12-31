@@ -5,7 +5,7 @@
     const reducedQuery = global.matchMedia ? global.matchMedia('(prefers-reduced-motion: reduce)') : null;
     const isReduced = () => Boolean(reducedQuery && reducedQuery.matches);
 
-    const MAX_STAGGER = 14;
+    const MAX_STAGGER = 18;
     const REVEAL_SELECTORS = [
         '[data-reveal]',
         '.hs2-section',
@@ -17,6 +17,14 @@
         '.hs2-guide-grid',
         '.hs2-footer',
         '.fh-card',
+        '.fh-hero-head',
+        '.fh-toolbar',
+        '.fs-hero-head',
+        '.fs-live-card',
+        '.fs-controls',
+        '.fs-grid-head',
+        '.bottom-pager',
+        '.fd-other-families',
         '.conv-card',
         '.gr-preset-card',
         '.gr-guide-mini-card',
@@ -31,10 +39,28 @@
         '.ral-match-row',
         '.ptd-section',
         '.ptd-ral-card',
-        '.ptd-nearby-card'
+        '.ptd-nearby-card',
+        '.xt-hero-row',
+        '.xt-card',
+        '.cw-swatch-card',
+        '.sa-quiz-card',
+        '.sa-swatch',
+        '.sa-season-btn',
+        '.cs-step-tile',
+        '.cs-cvd-box',
+        '.cn-hero-swatch',
+        '.cn-reg-card',
+        '.pc-matrix-wrap',
+        '.ts2-scale-section',
+        '.ts2-bottom-col',
+        '.mg2-css-accordion',
+        '.cf2-pipeline-section',
+        '.cf2-snippet-section',
+        '.cf2-footer-note',
+        '.lumi-footer-col'
     ].join(',');
 
-    const SCALE_REVEAL_MATCH = '.hs2-bento .hs2-card, .gr-guide-hero-card, .ut-demo-card, .ptd-nearby-card, .ral-cmyk-card';
+    const SCALE_REVEAL_MATCH = '.hs2-bento .hs2-card, .gr-guide-hero-card, .ut-demo-card, .ptd-nearby-card, .ral-cmyk-card, .fs-live-card, .cn-hero-swatch';
 
     const GROUP_PARENTS = [
         '.hs2-catalog-grid',
@@ -51,7 +77,19 @@
         '.ptd-wcag-list',
         '.ral-matches-list',
         '.ral-contrast-pair',
-        '.ral-similar-section .ral-grid-6'
+        '.ral-similar-section .ral-grid-6',
+        '.at-quick-shelf',
+        '.at-tools-grid',
+        '.ts2-scale-row',
+        '.ts2-roles-list',
+        '.mg2-presets-grid',
+        '.cf2-pipeline-grid',
+        '.cw-swatches-grid',
+        '.sa-palette-grid',
+        '.sa-seasons-strip',
+        '.cs-strip-row',
+        '.cn-registries-grid',
+        '.lumi-footer-cols'
     ];
 
     let observer = null;
@@ -154,14 +192,17 @@
         });
     }
 
-    /** Trigger staggered wave animation for card grids after render/filter/pagination */
+    /** Trigger staggered wave animation for card grids immediately (no 1-frame flash) */
     function triggerWave(container, childSelector, maxItems, className) {
         if (!container || isReduced()) return;
         const cls = className || 'lm-chip-wave';
-        const cap = maxItems || 16;
+        const cap = maxItems || 56;
         const items = childSelector
             ? Array.from(container.querySelectorAll(childSelector))
             : Array.from(container.children);
+
+        // Estimate column count so chips cascade smoothly diagonally across rows
+        const colCount = items.length >= 28 ? 14 : (items.length >= 16 ? 8 : Math.max(1, items.length));
 
         items.forEach((el, idx) => {
             observedSet.add(el);
@@ -171,11 +212,11 @@
                 el.style.removeProperty('--i');
                 return;
             }
-            el.style.setProperty('--i', String(idx));
-            // Batch reflow once via rAF instead of forcing per element
-            requestAnimationFrame(() => {
-                el.classList.add(cls);
-            });
+            const row = Math.floor(idx / colCount);
+            const col = idx % colCount;
+            const waveStep = Math.min(row * 2 + col, 22);
+            el.style.setProperty('--i', String(waveStep));
+            el.classList.add(cls);
         });
     }
 
@@ -291,21 +332,28 @@
     }
 
     /** Fallback an toàn: đảm bảo không bao giờ kẹt phần tử trong viewport ở opacity:0 */
+    function revealVisibleFallbacks() {
+        document.querySelectorAll('.lm-reveal:not(.lm-visible)').forEach((el) => {
+            const rect = el.getBoundingClientRect();
+            const vh = global.innerHeight || 800;
+            if (rect.top < vh * 1.08 && rect.bottom > -120) {
+                el.classList.add('lm-visible');
+                if (observer) observer.unobserve(el);
+            }
+        });
+    }
+
     function bindSafetyReveal() {
         let timer = null;
         global.addEventListener('scroll', () => {
             clearTimeout(timer);
-            timer = setTimeout(() => {
-                document.querySelectorAll('.lm-reveal:not(.lm-visible)').forEach((el) => {
-                    const rect = el.getBoundingClientRect();
-                    const vh = global.innerHeight || 800;
-                    if (rect.top < vh * 1.02) {
-                        el.classList.add('lm-visible');
-                        if (observer) observer.unobserve(el);
-                    }
-                });
-            }, 120);
+            timer = setTimeout(revealVisibleFallbacks, 100);
         }, { passive: true });
+        global.addEventListener('resize', () => {
+            clearTimeout(timer);
+            timer = setTimeout(revealVisibleFallbacks, 120);
+        }, { passive: true });
+        setTimeout(revealVisibleFallbacks, 700);
     }
 
     function init() {

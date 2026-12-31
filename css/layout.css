@@ -520,6 +520,9 @@ body.tools-sheet-open {
     grid-template-columns: repeat(14, minmax(0, 1fr));
     gap: 8px;
     align-items: stretch;
+    align-content: start;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 @media (min-width: 3000px) {
@@ -539,6 +542,7 @@ body.tools-sheet-open {
     overflow: hidden;
     display: flex;
     flex-direction: column;
+    width: 100%;
     min-width: 0;
     cursor: pointer;
     position: relative;
@@ -883,16 +887,16 @@ body.paper-uncoated .chip-cmyk::after {
 
 /* =========================================================================
    RESPONSIVE BREAKPOINTS
-   >= 3000px: 28x2 | 1600-2999px: 14x4 | 960-1599px: 8x7 | 540-959px: 4x14 | <540px: 2x28
+   >= 3000px: 28x2 | 1680-2999px: 14x4 | 960-1679px: 8x7 | 540-959px: 4x14 | <540px: 2x28
    ========================================================================= */
-@media (max-width: 1599px) {
+@media (max-width: 1679px) {
     .bridge-grid {
         grid-template-columns: repeat(8, minmax(0, 1fr));
         gap: 10px;
     }
 
     .chip-color-area {
-        height: 104px;
+        height: 100px;
     }
 }
 

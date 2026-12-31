@@ -102,7 +102,9 @@ html.theme-light {
     background-color: #FFFFFF;
 }
 
-html.theme-light body {
+html.theme-light body,
+html.theme-light body.backdrop-dark {
+    color-scheme: light;
     --bg-backdrop: #FFFFFF;
     --bg-header: rgba(255, 255, 255, 0.92);
     --bg-surface: #F6F6F8;
@@ -117,6 +119,9 @@ html.theme-light body {
     color: #09090B;
 }
 
+html.theme-init,
+html.theme-init body,
+html.theme-init *,
 html.theme-switching *,
 html.theme-switching *::before,
 html.theme-switching *::after {

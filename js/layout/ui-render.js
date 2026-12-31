@@ -133,6 +133,8 @@
         document.body.classList.toggle('backdrop-dark', !isLight);
         document.documentElement.classList.toggle('theme-light', isLight);
         document.documentElement.classList.toggle('theme-dark', !isLight);
+        document.documentElement.style.backgroundColor = isLight ? '#FFFFFF' : '#000000';
+        document.documentElement.style.colorScheme = isLight ? 'light' : 'dark';
         const btnBgLight = byId('btnBgLight');
         const btnBgDark = byId('btnBgDark');
         const btnHeaderBackdrop = byId('btnHeaderBackdrop');
@@ -519,7 +521,7 @@
 
         grid.appendChild(frag);
         if (options && options.wave && App.Motion) {
-            App.Motion.triggerWave(grid, '.color-chip', 18, 'lm-chip-wave');
+            App.Motion.triggerWave(grid, '.color-chip', 56, 'lm-chip-wave');
         }
     }
 

@@ -27,12 +27,23 @@
     navigation: auto;
 }
 
+::view-transition {
+    background-color: #000000;
+}
+
+html.theme-light::view-transition,
+html.theme-light::view-transition-group(root) {
+    background-color: #FFFFFF;
+}
+
 ::view-transition-old(root) {
-    animation: lumiVtOut 150ms var(--ease-in-quick) both;
+    animation: none;
+    z-index: 1;
 }
 
 ::view-transition-new(root) {
-    animation: lumiVtIn 240ms var(--ease-out-expo) both;
+    animation: lumiVtIn 220ms var(--ease-out-expo) both;
+    z-index: 2;
 }
 
 .top-bar {
@@ -65,13 +76,13 @@ html.theme-vt::view-transition-new(root) {
 }
 
 @keyframes lumiVtOut {
-    from { opacity: 1; transform: translateY(0); }
-    to { opacity: 0; transform: translateY(-4px); }
+    from { opacity: 1; }
+    to { opacity: 0; }
 }
 
 @keyframes lumiVtIn {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 /* =========================================================================
@@ -91,7 +102,7 @@ html.theme-vt::view-transition-new(root) {
 @keyframes lumiFadeScale {
     from {
         opacity: 0;
-        transform: translate3d(0, 10px, 0) scale(0.965);
+        transform: translate3d(0, 12px, 0) scale(0.985);
     }
     to {
         opacity: 1;
@@ -102,7 +113,7 @@ html.theme-vt::view-transition-new(root) {
 @keyframes lumiChipWave {
     from {
         opacity: 0;
-        transform: translate3d(0, 10px, 0);
+        transform: translate3d(0, 14px, 0);
     }
     to {
         opacity: 1;
@@ -324,7 +335,7 @@ html.motion-ready .lm-reveal {
 }
 
 html.motion-ready .lm-reveal.lm-reveal-scale {
-    transform: translate3d(0, 10px, 0) scale(0.965);
+    transform: translate3d(0, 10px, 0) scale(0.985);
 }
 
 html.motion-ready .lm-reveal.lm-visible {
@@ -336,17 +347,77 @@ html.motion-ready .lm-reveal.lm-visible {
 /* Class kích hoạt tức thì cho nội dung above-the-fold & re-trigger */
 html.motion-ready .lm-enter-up {
     animation: lumiFadeUp var(--dur-slow) var(--ease-out-expo) backwards;
-    animation-delay: calc(var(--i, 0) * var(--stagger-step, 32ms));
+    animation-delay: calc(var(--i, 0) * var(--stagger-step, 26ms));
 }
 
 html.motion-ready .lm-enter-scale {
     animation: lumiFadeScale var(--dur-slow) var(--ease-out-expo) backwards;
-    animation-delay: calc(var(--i, 0) * var(--stagger-step, 32ms));
+    animation-delay: calc(var(--i, 0) * var(--stagger-step, 26ms));
 }
 
 html.motion-ready .lm-chip-wave {
-    animation: lumiChipWave 300ms var(--ease-out-expo) backwards;
-    animation-delay: calc(var(--i, 0) * 18ms);
+    animation: lumiChipWave 320ms var(--ease-out-expo) backwards;
+    animation-delay: calc(var(--i, 0) * 14ms);
+}
+
+/* All Tools, Tailwind Studio, Wallpaper Mesh & CSS Filter entrance choreography */
+html.motion-ready .at-hero-head {
+    animation: lumiFadeUp 420ms var(--ease-out-expo) 0ms backwards;
+}
+
+html.motion-ready .at-quick-item {
+    animation: lumiFadeUp 420ms var(--ease-out-expo) backwards;
+    animation-delay: calc(60ms + var(--i, 0) * 42ms);
+}
+
+html.motion-ready .at-filter-bar,
+html.motion-ready .at-pin-note {
+    animation: lumiFadeUp 380ms var(--ease-out-expo) 120ms backwards;
+}
+
+html.motion-ready .at-tool-card {
+    animation: lumiFadeUp 360ms var(--ease-out-expo) backwards;
+    animation-delay: calc(min(var(--i, 0), 12) * 26ms);
+}
+
+html.motion-ready .fs-hero-head {
+    animation: lumiFadeUp 380ms var(--ease-out-expo) 0ms backwards;
+}
+
+html.motion-ready .fs-live-card {
+    animation: lumiFadeScale 420ms var(--ease-out-expo) 60ms backwards;
+}
+
+html.motion-ready .fs-controls {
+    animation: lumiFadeUp 420ms var(--ease-out-expo) 110ms backwards;
+}
+
+html.motion-ready .fs-grid-head {
+    animation: lumiFadeUp 360ms var(--ease-out-expo) 140ms backwards;
+}
+
+html.motion-ready .bottom-pager {
+    animation: lumiFadeUp 380ms var(--ease-out-expo) 180ms backwards;
+}
+
+html.motion-ready .ts2-hero-left,
+html.motion-ready .mg2-stage-col,
+html.motion-ready .cf2-left-col {
+    animation: lumiFadeUp 420ms var(--ease-out-expo) 20ms backwards;
+}
+
+html.motion-ready .ts2-hero-right,
+html.motion-ready .mg2-controls,
+html.motion-ready .cf2-right-col {
+    animation: lumiFadeScale 460ms var(--ease-out-expo) 80ms backwards;
+}
+
+html.motion-ready .ts2-stop-item,
+html.motion-ready .mg2-preset-card,
+html.motion-ready .cf2-step-card,
+html.motion-ready .ts2-role-row {
+    animation: lumiFadeUp 340ms var(--ease-out-expo) backwards;
+    animation-delay: calc(80ms + var(--i, 0) * 28ms);
 }
 
 html.motion-ready .lm-col-rise {
